@@ -1,0 +1,7 @@
+[
+  {"id":"police-991","name":"Police","type":"police","phone":"991","languages":["am","en"],"free":true},
+  {"id":"ambulance-907","name":"Ambulance","type":"health","phone":"907","languages":["am","en"],"free":true},
+  {"id":"legal-aid-1","name":"Free legal aid (add real organisation)","type":"legal","phone":"TODO","languages":["am","en"],"free":true},
+  {"id":"clinic-1","name":"Health centre with GBV care (add real one)","type":"health","phone":"TODO","languages":["am","en"],"free":true},
+  {"id":"counsel-1","name":"Counselling service (add real one)","type":"psychosocial","phone":"TODO","languages":["am","en"],"free":true}
+]
