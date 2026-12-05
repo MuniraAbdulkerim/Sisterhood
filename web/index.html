@@ -288,7 +288,8 @@ var HANDS='<svg viewBox="0 0 800 340" role="img" aria-label="Two hands reaching 
 +'<use href="#arm" transform="translate(-55,0)" style="color:#b07a5e"/><use href="#arm" transform="translate(855,12) scale(-1,1)" style="color:#dcb595"/>'
 +'<path d="M400 165 L406 180 L421 185 L406 190 L400 206 L394 190 L379 185 L394 180 Z" fill="#a98bd0"/><circle cx="150" cy="70" r="5" fill="#cdbbe6"/><circle cx="660" cy="80" r="8" fill="#cdbbe6"/><circle cx="210" cy="290" r="6" fill="#cdbbe6"/></svg>';
 function carousel(){
-  var s1='<div class="sl"><div class="art">'+HANDS+'</div><h3 class="cap">Reaching out is a quiet kind of courage.</h3><p class="mute cap2">And reaching back is how we carry each other.</p></div>';
+  /* Photo slot: put a real photo at web/images/community.jpg ONLY if every person in it gave informed consent and cannot be put at risk. Until the file exists, the hands illustration shows. */
+  var s1='<div class="sl"><div class="art"><img src="images/community.jpg" alt="Women supporting each other" style="width:100%;max-height:300px;object-fit:cover;border-radius:24px;display:block" onerror="this.parentNode.innerHTML=HANDS"></div><h3 class="cap">Be part of someone’s way forward.</h3><p class="mute cap2">Give, or share your story. Every contribution tells a woman she is not alone.</p><div class="btns" style="justify-content:center;margin:18px 0 0"><button class="btn pri" '+go('donate')+'>💛 Donate</button><a class="btn" href="https://t.me/SisterhoodSupportbot" target="_blank" rel="noopener">📖 Share your story</a></div></div>';
   var bub=TESTI.map(function(m){return '<div class="b '+(m[0]==='l'?'bot':'me')+'">'+m[1]+'<span class="tm">'+(m[2]||'')+'</span></div>'}).join('');
   var s2='<div class="sl"><div class="chat2"><div class="chh"><span class="av">አ</span><div><strong>አLEን circle</strong><br><small class="mute">a private conversation</small></div></div>'+bub+'<div class="b bot big">To every sister reading this: you are not alone. 💜</div><p class="note" style="margin-top:14px">'+(TESTI_REAL?'Shared with permission. Names and details removed.':'Example messages, written to show what support can feel like. Real stories appear here only with the person’s consent.')+'</p></div></div>';
   return '<section class="sec" aria-roledescription="carousel" aria-label="አLEን"><div class="car" id="car"><div class="track" id="trk">'+s1+s2+'</div><button class="cb" data-dir="-1" aria-label="Previous">‹</button><button class="cb r" data-dir="1" aria-label="Next">›</button><div class="dots"><button data-slide="0" aria-label="Slide 1"></button><button data-slide="1" aria-label="Slide 2"></button></div></div></section>';
@@ -305,13 +306,53 @@ function initCar(){
 function doInstall(){if(dp){dp.prompt();dp=null;$('#inst').hidden=true}else toast(/iphone|ipad/i.test(navigator.userAgent)?T.en.ios:'Open your browser menu (⋮, or the install icon in the address bar) and choose “Install app” or “Add to Home screen”.')}
 function bk(to){return '<button class="pill" '+go(to)+'>'+t('back')+'</button>'}
 V.helper=function(){return '<h2>How would you like to help?</h2><p class="mute" style="max-width:560px">There are two ways, and both matter.</p><div class="two"><button class="card" '+go('know')+'><span class="ico">🤝</span><h3>Someone I know needs help</h3><p>She is near me, or I know someone who is being hurt. Show me what to say, and what to avoid.</p></button><button class="card" '+go('community')+'><span class="ico">💜</span><h3>Help the community</h3><p>Support women I may never meet by sharing an opportunity or giving to the Care Fund.</p></button></div>'};
-V.community=function(){return bk('helper')+'<h2 style="margin-top:18px">Help the community</h2><p class="mute">Choose how you would like to give.</p><div class="two"><button class="card" '+go('share')+'><span class="ico">💼</span><h3>Share an opportunity</h3><p>A job, training place, housing or a service you heard about, so a woman can find it here.</p></button><button class="card" '+go('donate')+'><span class="ico">💛</span><h3>Donate to the Care Fund</h3><p>Help pay for a clinic visit or transport for a woman who can’t afford it.</p></button></div>'};
+V.community=function(){return bk('helper')+'<h2 style="margin-top:18px">Help the community</h2><p class="mute">Choose how you would like to give.</p><div class="two"><button class="card" '+go('share')+'><span class="ico">💼</span><h3>Share an opportunity</h3><p>A job, training place, housing or a service you heard about, so a woman can find it here.</p></button><button class="card" '+go('donate')+'><span class="ico">💛</span><h3>Donate to the Care Fund</h3><p>Help pay for a clinic visit or transport for a woman who can’t afford it.</p></button><a class="card" style="text-decoration:none" href="https://t.me/SisterhoodSupportbot" target="_blank" rel="noopener"><span class="ico">📖</span><h3>Share your story with our community</h3><p>Tell your story in our Telegram bot, @SisterhoodSupportbot, in your own words and at your own pace. Opens Telegram.</p></a></div>'};
 V.share=function(){return bk('community')+'<div class="narrow"><h2 style="margin-top:18px">Share an opportunity</h2><p class="mute">A job, training place, housing or a service you heard about. We don’t ask for your name.</p><form class="fm" id="of"><label for="otype">What is it?</label><select id="otype"><option>Job</option><option>Training</option><option>Housing</option><option>Support service</option><option>Other</option></select><label for="otitle">Short title</label><input id="otitle" maxlength="80" required><label for="olink">Link or where to find it (optional)</label><input id="olink" maxlength="300"><label for="odet">Details (optional)</label><textarea id="odet" rows="4" maxlength="600"></textarea><button class="btn pri" style="margin-top:18px">Send for review</button><p id="omsg" class="note" role="status"></p></form><p class="note">Every opportunity is reviewed before anyone sees it, to protect women from fake offers.</p></div>'};
-V.donate=function(){window.DON='';return bk('community')+'<div class="narrow"><h2 style="margin-top:18px">Donate to the Care Fund</h2><p class="mute">Your gift pays a verified clinic or transport provider directly, so a woman can get care she can’t afford. It never goes to anyone as cash, and payouts will be shown on an open ledger with no personal details.</p><p><strong>Choose an amount (birr)</strong></p><div class="btns" style="margin-top:8px">'+['100','250','500','1000'].map(function(a){return '<button class="pill amt" data-amt="'+a+'">'+a+'</button>'}).join('')+'</div><button class="btn pri" data-donate="1" style="margin-top:6px">Donate</button><p id="dmsg" class="note" role="status"></p><p class="note">Demo only: no real payment is taken yet.</p></div>'};
+V.donate=function(){window.DON='';DN=null;return bk('community')+'<div class="narrow"><h2 style="margin-top:18px">Donate to the Care Fund</h2><p class="mute">Your gift pays a verified clinic or transport provider directly, so a woman can get care she can’t afford. It never goes to anyone as cash, and payouts are shown on an open ledger with no personal details.</p>'+(TBLIVE?'':'<p class="alert"><strong>Demo only.</strong> No money is taken yet.</p>')+'<p><strong>Choose an amount (birr)</strong></p><div class="btns" style="margin-top:8px">'+['100','250','500','1000'].map(function(a){return '<button class="pill amt" data-amt="'+a+'">'+a+'</button>'}).join('')+'</div><p style="margin-top:18px"><strong>Pay with</strong></p><div class="btns" style="margin-top:8px"><span class="pill amt on">📱 Telebirr</span></div><label for="dph">Your Telebirr phone number</label><input id="dph" type="tel" inputmode="tel" autocomplete="tel" placeholder="09…"><button class="btn pri" data-dn="send" style="margin-top:12px">Send me a code</button><div id="dstep2" hidden><label for="dotp">Enter the 6-digit code we sent you</label><input id="dotp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"><button class="btn pri" data-dn="confirm" style="margin-top:12px">Confirm and donate</button></div><p id="dmsg" class="note" role="status"></p><button class="btn" data-go="ledger" style="margin-top:10px">🔎 See where donations go</button></div>'};
+V.ledger=function(){setTimeout(loadLedger,0);return bk('donate')+'<div class="narrow"><h2 style="margin-top:18px">Where donations go</h2><p class="mute">Every payout to a clinic or transport provider is listed here. We never show names or phone numbers of the women or the donors.</p><div id="lg" aria-live="polite"><p class="note">Loading…</p></div></div>'};
+function loadLedger(){
+  var box=document.getElementById('lg');if(!box)return;
+  function row(t,v){var r=document.createElement('div');r.className='num';var a=document.createElement('span'),b=document.createElement('span');a.textContent=t;b.textContent=v;r.appendChild(a);r.appendChild(b);return r}
+  fetch(API+'/ledger').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+    box.innerHTML='';
+    if(!d.live){var w=document.createElement('p');w.className='alert';w.textContent='Demo only: no real donations are taken yet, so nothing below is real money.';box.appendChild(w)}
+    box.appendChild(row('Received',d.received+' birr'));box.appendChild(row('Paid out',d.paid_out+' birr'));
+    if(!d.payouts.length){var n=document.createElement('p');n.className='note';n.textContent='No payouts have been recorded yet.';box.appendChild(n);return}
+    d.payouts.forEach(function(p){var r=document.createElement('div');r.className='box';r.style.marginBottom='12px';var h=document.createElement('strong');h.textContent=p.amount+' birr to '+p.to;var s=document.createElement('p');s.className='note';s.style.margin='4px 0 0';s.textContent=p.date+(p.purpose?' · '+p.purpose:'');r.appendChild(h);r.appendChild(s);box.appendChild(r)});
+  }).catch(function(){box.innerHTML='<p class="note">We couldn’t load the ledger right now. Please try again.</p>'});
+}
+var DN=null,TBLIVE=false;
+fetch(API+'/health').then(function(r){return r.json()}).then(function(d){TBLIVE=!!d.telebirr_live}).catch(function(){});
 document.addEventListener('click',function(e){
-  var b=e.target.closest('[data-amt],[data-donate]');if(!b)return;
-  if(b.dataset.amt){document.querySelectorAll('[data-amt]').forEach(function(x){x.classList.remove('on')});b.classList.add('on');window.DON=b.dataset.amt}
-  else{$('#dmsg').textContent=window.DON?'Thank you. This is a demo, so no money was taken. In the real app, '+window.DON+' birr would go to a verified clinic or transport provider.':'Please choose an amount first.'}
+  var b=e.target.closest('[data-amt],[data-dn]');if(!b)return;
+  var m=$('#dmsg');
+  if(b.dataset.amt){document.querySelectorAll('[data-amt]').forEach(function(x){x.classList.remove('on')});b.classList.add('on');window.DON=b.dataset.amt;return}
+  var j={'Content-Type':'application/json'};
+  if(b.dataset.dn==='send'){
+    var ph=$('#dph').value.trim();
+    if(!window.DON){m.textContent='Please choose an amount first.';return}
+    if(!ph){m.textContent='Please enter your Telebirr phone number.';return}
+    b.disabled=true;m.textContent='Sending the code…';
+    fetch(API+'/donate/start',{method:'POST',headers:j,body:JSON.stringify({amount:Number(window.DON),phone:ph})})
+    .then(function(r){if(r.status===400||r.status===422)throw 400;if(r.status===429)throw 429;if(!r.ok)throw 0;return r.json()})
+    .then(function(d){DN=d.id;$('#dstep2').hidden=false;$('#dotp').focus();m.textContent='We sent a 6-digit code by text message.'+(d.demo_code?' Demo code: '+d.demo_code:'')})
+    .catch(function(x){m.textContent=x===400?'Please check the number. Use your Telebirr number, like 0911…':x===429?'Too many tries. Please wait a few minutes.':'We couldn’t send the code. Please try again.'})
+    .then(function(){b.disabled=false});
+  }else if(b.dataset.dn==='confirm'){
+    var c=$('#dotp').value.trim();
+    if(!DN){m.textContent='Please ask for a code first.';return}
+    if(!/^\d{6}$/.test(c)){m.textContent='The code has 6 numbers.';return}
+    b.disabled=true;m.textContent='Checking…';
+    fetch(API+'/donate/confirm',{method:'POST',headers:j,body:JSON.stringify({id:DN,code:c})})
+    .then(function(r){if(r.status===400)throw 400;if(r.status===410)throw 410;if(r.status===429)throw 429;if(!r.ok)throw 0;return r.json()})
+    .then(function(d){
+      if(d.state==='paid'){m.textContent='Thank you. Your '+window.DON+' birr donation was received.';DN=null;$('#dstep2').hidden=true}
+      else if(d.state==='demo'){m.textContent='Code accepted. This is a demo, so NO money was taken.';DN=null;$('#dstep2').hidden=true}
+      else m.textContent='The payment did not go through and no money was taken. Please try again.';
+    })
+    .catch(function(x){m.textContent=x===400?'That code is not right. Please check it and try again.':x===410?'That code expired. Please ask for a new one.':x===429?'Too many wrong tries. Please ask for a new code.':'We couldn’t confirm it. Please try again.';if(x===410||x===429){DN=null;$('#dstep2').hidden=true}})
+    .then(function(){b.disabled=false});
+  }
 });
 document.addEventListener('submit',function(e){
   if(e.target.id!=='of')return;e.preventDefault();
