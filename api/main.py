@@ -1,4 +1,4 @@
-import json, os, re, secrets, threading, time, urllib.error, urllib.request, uuid
+import base64, json, os, re, secrets, threading, time, urllib.error, urllib.parse, urllib.request, uuid
 from datetime import date
 from pathlib import Path
 
@@ -228,9 +228,20 @@ def review_opportunities(x_admin_token: str = Header(default="")):
         return [{"n": i, **item} for i, item in enumerate(read_opps())]
 
 # ---------- Safety timer ----------
-# SMS_LIVE stays False until send_sms really sends a text. While it is False the app tells her
-# plainly that nothing is sent. Check Ethiopia coverage with the SMS provider before changing it.
-SMS_LIVE = False
+# Real SMS. Put ONE provider's keys in api/.env (see the list below). With none set, NOTHING is sent
+# and the app tells her plainly that it is a demo.
+#   Twilio:           TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM (your number, or a Messaging Service SID starting MG)
+#   Africa's Talking: AT_USERNAME, AT_API_KEY, and optionally AT_SENDER_ID  (AT_USERNAME=sandbox uses their test mode)
+# Always check that the provider can deliver to Ethiopian numbers before you rely on it.
+TWILIO_SID = os.getenv("TWILIO_ACCOUNT_SID", "")
+TWILIO_TOKEN = os.getenv("TWILIO_AUTH_TOKEN", "")
+TWILIO_FROM = os.getenv("TWILIO_FROM", "")
+AT_USER = os.getenv("AT_USERNAME", "")
+AT_KEY = os.getenv("AT_API_KEY", "")
+AT_FROM = os.getenv("AT_SENDER_ID", "")
+USE_TWILIO = bool(TWILIO_SID and TWILIO_TOKEN and TWILIO_FROM)
+USE_AT = bool(AT_USER and AT_KEY)
+SMS_LIVE = USE_TWILIO or USE_AT
 SAFETY: dict = {}
 MAP_PREFIX = "https://www.google.com/maps?q="
 
@@ -240,24 +251,59 @@ class Arm(BaseModel):
     name: str = Field(default="", max_length=30)
     location: str = Field(default="", max_length=200)
 
+def norm_number(c: str) -> str:
+    """0911234567 -> +251911234567, 251911234567 -> +251911234567, 00251... -> +251..."""
+    c = re.sub(r"[\s\-()]", "", c.strip())
+    if c.startswith("00"):
+        return "+" + c[2:]
+    if c.startswith("0"):
+        return "+251" + c[1:]
+    if re.fullmatch(r"[79]\d{8}", c):          # Ethiopian mobile typed without the 0
+        return "+251" + c
+    return c if c.startswith("+") else "+" + c
+
 def send_sms(number: str, text: str):
+    """Raises on ANY failure, so fire() can never claim 'sent' for a text that did not go."""
     if not SMS_LIVE:
         print(f"[DEMO, NOTHING SENT] SMS to ***{number[-3:]}: {text}")
         return
-    raise NotImplementedError("Connect an SMS provider here before setting SMS_LIVE = True")
+    if USE_TWILIO:
+        form = {"To": number, "Body": text}
+        form["MessagingServiceSid" if TWILIO_FROM.startswith("MG") else "From"] = TWILIO_FROM
+        auth = base64.b64encode(f"{TWILIO_SID}:{TWILIO_TOKEN}".encode()).decode()
+        req = urllib.request.Request(
+            f"https://api.twilio.com/2010-04-01/Accounts/{TWILIO_SID}/Messages.json",
+            data=urllib.parse.urlencode(form).encode(), method="POST",
+            headers={"Authorization": "Basic " + auth})
+        with urllib.request.urlopen(req, timeout=20) as r:      # HTTP errors raise
+            r.read()
+        return
+    form = {"username": AT_USER, "to": number, "message": text}
+    if AT_FROM:
+        form["from"] = AT_FROM
+    host = "api.sandbox.africastalking.com" if AT_USER == "sandbox" else "api.africastalking.com"
+    req = urllib.request.Request(
+        f"https://{host}/version1/messaging",
+        data=urllib.parse.urlencode(form).encode(), method="POST",
+        headers={"apiKey": AT_KEY, "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        data = json.loads(r.read().decode("utf-8", "replace"))
+    recips = (data.get("SMSMessageData") or {}).get("Recipients") or []
+    if not recips or any(x.get("statusCode") not in (100, 101, 102) for x in recips):
+        raise RuntimeError("Africa's Talking did not accept the message")
 
 def fire(sid: str):
     s = SAFETY.get(sid)
     if not s or s["state"] != "armed":
         return
-    ok = True
-    try:
-        for n in s["contacts"]:
+    sent = 0
+    for n in s["contacts"]:                    # try every number, one bad number must not block the rest
+        try:
             send_sms(n, s["text"])
-    except Exception as e:
-        ok = False
-        print("SMS ERROR:", repr(e))
-    s["state"] = "sent" if ok else "failed"   # never claim "sent" if it was not
+            sent += 1
+        except Exception as e:
+            print(f"SMS ERROR to ***{n[-3:]}:", repr(e))
+    s["state"] = "sent" if sent else "failed"  # never claim "sent" if nothing went out
     s["contacts"] = []                         # forget numbers as soon as we are done
     s["text"] = ""
 
@@ -275,10 +321,10 @@ def arm(a: Arm, request: Request):
     minutes = max(1, min(a.minutes, 30))
     contacts = []
     for c in a.contacts:
-        c = re.sub(r"[\s\-()]", "", c.strip())
-        if not c:
+        if not c.strip():
             continue
-        if not re.fullmatch(r"\+?\d{7,15}", c):
+        c = norm_number(c)
+        if not re.fullmatch(r"\+\d{7,15}", c):
             raise HTTPException(400, "Check the phone number")
         contacts.append(c)
     if not contacts:

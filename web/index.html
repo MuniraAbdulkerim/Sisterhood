@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#6f4a9a">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<title>Sisterhood</title>
+<title>አLEን</title>
 <link rel="stylesheet" href="disguise.css">
 <script>
 /* If a disguise is set up, show it from the first paint: neutral title, icon, install manifest. */
@@ -219,11 +219,14 @@ img,svg,video{max-width:100%}
   #sos{min-height:44px;padding:8px 14px}
   .hero{min-height:0}
 }
+.logo{display:inline-flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.14em}
+.logo .mk{width:42px;height:42px;flex:none}
+@media (max-width:600px){.logo .mk{width:34px;height:34px}.logo{gap:8px}}
 </style>
 </head>
 <body>
 <header><div class="bar">
-<a class="logo" href="#home">Sisterhood.</a><nav id="nav"></nav>
+<a class="logo" href="#home" aria-label="አLEን"><svg class="mk" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M5 27C4 46 16 59 32 59C23 54 16 46 14 36C13 31 9 26 5 27Z" fill="#70499b" stroke="#70499b" stroke-width="3" stroke-linejoin="round"/><path d="M59 27C60 46 48 59 32 59C41 54 48 46 50 36C51 31 55 26 59 27Z" fill="#70499b" stroke="#70499b" stroke-width="3" stroke-linejoin="round"/><path d="M32 42C32 42 18 33.500 18 23.500C18 18 22 14.500 26.300 14.500C29 14.500 31 16 32 18.200C33 16 35 14.500 37.700 14.500C42 14.500 46 18 46 23.500C46 33.500 32 42 32 42Z" fill="#e8648c"/></svg><span>አLEን</span></a><nav id="nav"></nav>
 <div class="tools"><div class="lang" id="lang"></div><button class="pill" id="inst" hidden></button><button class="pill" id="lockbtn" data-dg="lock" hidden></button><button class="pill" id="exit"></button></div>
 </div></header>
 <main id="app"></main>
@@ -283,8 +286,8 @@ var HANDS='<svg viewBox="0 0 800 340" role="img" aria-label="Two hands reaching 
 function carousel(){
   var s1='<div class="sl"><div class="art">'+HANDS+'</div><h3 class="cap">Reaching out is a quiet kind of courage.</h3><p class="mute cap2">And reaching back is how we carry each other.</p></div>';
   var bub=TESTI.map(function(m){return '<div class="b '+(m[0]==='l'?'bot':'me')+'">'+m[1]+'<span class="tm">'+(m[2]||'')+'</span></div>'}).join('');
-  var s2='<div class="sl"><div class="chat2"><div class="chh"><span class="av">S</span><div><strong>Sisterhood circle</strong><br><small class="mute">a private conversation</small></div></div>'+bub+'<div class="b bot big">To every sister reading this: you are not alone. 💜</div><p class="note" style="margin-top:14px">'+(TESTI_REAL?'Shared with permission. Names and details removed.':'Example messages, written to show what support can feel like. Real stories appear here only with the person’s consent.')+'</p></div></div>';
-  return '<section class="sec" aria-roledescription="carousel" aria-label="Sisterhood"><div class="car" id="car"><div class="track" id="trk">'+s1+s2+'</div><button class="cb" data-dir="-1" aria-label="Previous">‹</button><button class="cb r" data-dir="1" aria-label="Next">›</button><div class="dots"><button data-slide="0" aria-label="Slide 1"></button><button data-slide="1" aria-label="Slide 2"></button></div></div></section>';
+  var s2='<div class="sl"><div class="chat2"><div class="chh"><span class="av">አ</span><div><strong>አLEን circle</strong><br><small class="mute">a private conversation</small></div></div>'+bub+'<div class="b bot big">To every sister reading this: you are not alone. 💜</div><p class="note" style="margin-top:14px">'+(TESTI_REAL?'Shared with permission. Names and details removed.':'Example messages, written to show what support can feel like. Real stories appear here only with the person’s consent.')+'</p></div></div>';
+  return '<section class="sec" aria-roledescription="carousel" aria-label="አLEን"><div class="car" id="car"><div class="track" id="trk">'+s1+s2+'</div><button class="cb" data-dir="-1" aria-label="Previous">‹</button><button class="cb r" data-dir="1" aria-label="Next">›</button><div class="dots"><button data-slide="0" aria-label="Slide 1"></button><button data-slide="1" aria-label="Slide 2"></button></div></div></section>';
 }
 function initCar(){
   var car=document.getElementById('car');if(!car)return;
@@ -318,13 +321,13 @@ function card(f){var i='<span class="ico">'+f[0]+'</span><h3>'+f[1]+'</h3><p>'+f
 V.home=function(){
   return '<section class="hero"><div class="btns top"><button class="btn pri" '+go('support')+'>'+t('need')+'</button><button class="btn" '+go('helper')+'>'+t('help')+'</button></div><span class="eyebrow"><i></i>'+t('eyebrow')+'</span><h1>'+t('h1a')+'<em>'+t('h1b')+'</em></h1><p class="mute" style="max-width:560px;font-size:1.15rem">'+t('sub')+'</p><p class="note">'+t('priv')+'</p>'+(lang==='om'?'<p class="note">'+T.en.draft+'</p>':'')+'</section>'
   +carousel()
-  +'<section id="about" class="sec"><h2>About us</h2><p class="mute" style="max-width:640px">Sisterhood is a private, friendly space for women who have experienced gender-based violence, and for the people who want to help them.</p><p class="mute" style="max-width:640px">We don’t ask you to fill in forms or prove anything. You choose what to share, who sees it and what happens next. Everything here is built to keep you safe first.</p></section>'
+  +'<section id="about" class="sec"><h2>About us</h2><p class="mute" style="max-width:640px">አLEን is a private, friendly space for women who have experienced gender-based violence, and for the people who want to help them.</p><p class="mute" style="max-width:640px">We don’t ask you to fill in forms or prove anything. You choose what to share, who sees it and what happens next. Everything here is built to keep you safe first.</p></section>'
   +appSection();
 };
 function appSection(){
   var made=DG.get();
   if(made)return '<section id="getapp" class="sec"><div class="box" style="padding:28px"><h2>Your private app</h2><p class="mute" style="max-width:600px">On your phone this app appears as “'+DG.label()+'” and opens only with your PIN. It locks by itself after a minute without a touch, or right away with the 🔒 Lock button.</p><div class="btns"><button class="btn pri" data-dg="change">Change disguise or PIN</button><button class="btn" data-dg="remove">Remove disguise</button></div></div></section>';
-  return '<section id="getapp" class="sec"><div class="box" style="padding:28px"><h2>Keep Sisterhood on your phone</h2><p class="mute" style="max-width:600px">It’s a small web app, not a store download. It installs straight from this page in a few seconds.</p><ul class="ticks"><li>No app store, no account, no sign-up</li><li>Installing never asks for your contacts, camera or location</li><li>Works offline, so help pages and emergency numbers load without internet</li><li>Remove it any time, like any other app</li></ul><div class="btns"><button class="btn pri" data-dg="setup">⬇ Get the app</button></div><p class="note">Next you choose how it looks on your phone (a Calculator, Weather or Notes app) and set a PIN that opens it.</p><p class="note"><strong>iPhone:</strong> tap Share, then “Add to Home Screen”. <strong>Android:</strong> the install button appears after you set your PIN.</p></div></section>';
+  return '<section id="getapp" class="sec"><div class="box" style="padding:28px"><h2>Keep አLEን on your phone</h2><p class="mute" style="max-width:600px">It’s a small web app, not a store download. It installs straight from this page in a few seconds.</p><ul class="ticks"><li>No app store, no account, no sign-up</li><li>Installing never asks for your contacts, camera or location</li><li>Works offline, so help pages and emergency numbers load without internet</li><li>Remove it any time, like any other app</li></ul><div class="btns"><button class="btn pri" data-dg="setup">⬇ Get the app</button></div><p class="note">Next you choose how it looks on your phone (a Calculator, Weather or Notes app) and set a PIN that opens it.</p><p class="note"><strong>iPhone:</strong> tap Share, then “Add to Home Screen”. <strong>Android:</strong> the install button appears after you set your PIN.</p></div></section>';
 }
 function render(){
   var r=location.hash.slice(1)||'home';if(!V[r])r='home';
@@ -372,11 +375,11 @@ var CITY_EXTRA={};
 function numList(c){var h='';[['Police','991'],['Ambulance','907'],['Fire','939']].concat(CITY_EXTRA[c]||[]).forEach(function(n){h+='<a class="num" href="tel:'+n[1].replace(/\s/g,'')+'"><span>'+n[0]+'</span><span>'+n[1]+'</span></a>'});return h}
 var BACK='<button class="pill" data-v="menu">← Back</button>';
 var DV={
-menu:function(){return '<p class="mute">Quick tools if you are in danger. Sisterhood does not receive or keep anything you do here.</p><button class="btn pri" data-v="rec">🎥 Record video<small>The screen is covered while it records</small></button><button class="btn" data-v="loc">📍 Share my location<small>Send it to people you trust, in one tap</small></button><button class="btn" data-v="alarm">🔊 Loud alarm<small>A siren and a call for help, only when you choose</small></button><button class="btn" data-v="chk">⏱ Safety timer<small>Alerts people you trust if you don’t check in</small></button><button class="btn" data-v="num">☎ Emergency numbers<small>For your city</small></button>'},
-rec:function(){return BACK+'<h3>Record video</h3><p class="mute">The camera records while the screen shows something harmless.</p><label>Cover the screen with</label><label class="rd"><input type="radio" name="cv" value="black" checked> Black screen</label><label class="rd"><input type="radio" name="cv" value="calc"> Calculator</label><label>Camera</label><label class="rd"><input type="radio" name="cam" value="environment" checked> Back camera</label><label class="rd"><input type="radio" name="cam" value="user"> Front camera</label><ul><li>Nothing is uploaded. Sisterhood does not keep the video.</li><li>To stop: press and hold the screen for 2 seconds. Then you choose whether to save it on this phone.</li><li>Keep this page open and the screen on. Your phone may show a camera light, and we can’t hide that.</li></ul><button class="btn pri" data-act="rec">● Start recording</button><p id="rmsg" class="note" role="status"></p>'},
-loc:function(){return BACK+'<h3>Share my location</h3><p class="mute">Your phone sends it straight to the app you choose. It doesn’t pass through Sisterhood.</p><button class="btn pri" data-act="loc">📍 Get my location</button><p id="lmsg" class="note" role="status"></p><div id="lout"></div><p class="note">Tip: put your trusted people in one WhatsApp or Telegram group, so one tap reaches all of them. Location works only on a secure (https) page, and only if you allow it.</p>'},
+menu:function(){return '<p class="mute">Quick tools if you are in danger. አLEን does not receive or keep anything you do here.</p><button class="btn pri" data-v="rec">🎥 Record video<small>The screen is covered while it records</small></button><button class="btn" data-v="loc">📍 Share my location<small>Send it to people you trust, in one tap</small></button><button class="btn" data-v="alarm">🔊 Loud alarm<small>A siren and a call for help, only when you choose</small></button><button class="btn" data-v="chk">⏱ Safety timer<small>Alerts people you trust if you don’t check in</small></button><button class="btn" data-v="num">☎ Emergency numbers<small>For your city</small></button>'},
+rec:function(){return BACK+'<h3>Record video</h3><p class="mute">The camera records while the screen shows something harmless.</p><label>Cover the screen with</label><label class="rd"><input type="radio" name="cv" value="black" checked> Black screen</label><label class="rd"><input type="radio" name="cv" value="calc"> Calculator</label><label>Camera</label><label class="rd"><input type="radio" name="cam" value="environment" checked> Back camera</label><label class="rd"><input type="radio" name="cam" value="user"> Front camera</label><ul><li>Nothing is uploaded. አLEን does not keep the video.</li><li>To stop: press and hold the screen for 2 seconds. Then you choose whether to save it on this phone.</li><li>Keep this page open and the screen on. Your phone may show a camera light, and we can’t hide that.</li></ul><button class="btn pri" data-act="rec">● Start recording</button><p id="rmsg" class="note" role="status"></p>'},
+loc:function(){return BACK+'<h3>Share my location</h3><p class="mute">Your phone sends it straight to the app you choose. It doesn’t pass through አLEን.</p><button class="btn pri" data-act="loc">📍 Get my location</button><p id="lmsg" class="note" role="status"></p><div id="lout"></div><p class="note">Tip: put your trusted people in one WhatsApp or Telegram group, so one tap reaches all of them. Location works only on a secure (https) page, and only if you allow it.</p>'},
 num:function(){return BACK+'<h3>Emergency numbers</h3><label for="dcity">Your city</label><select id="dcity">'+CITIES.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select><div id="nlist" style="margin-top:14px">'+numList(CITIES[0])+'</div><p class="note">These are the numbers most often listed for Ethiopia. Local numbers can differ by city and we are still verifying them. If a call doesn’t connect, go to the nearest police station or hospital.</p>'},
-saved:function(){return '<h3>Recording stopped</h3><p>It isn’t saved anywhere yet. Sisterhood never keeps it.</p><a class="btn pri" download="'+REC.name+'" href="'+REC.url+'">Save to this phone</a><button class="btn" data-act="discard">Discard it</button><p class="note">A saved video can be found in your phone’s downloads. Consider sending it to someone you trust, then deleting it.</p>'}
+saved:function(){return '<h3>Recording stopped</h3><p>It isn’t saved anywhere yet. አLEን never keeps it.</p><a class="btn pri" download="'+REC.name+'" href="'+REC.url+'">Save to this phone</a><button class="btn" data-act="discard">Discard it</button><p class="note">A saved video can be found in your phone’s downloads. Consider sending it to someone you trust, then deleting it.</p>'}
 };
 function dview(v){$('#dbody').innerHTML=DV[v]()}
 function openD(v){drawer.classList.add('open');drawer.setAttribute('aria-hidden','false');$('#sos').setAttribute('aria-expanded','true');dview(v||'menu');$('#dclose').focus()}
@@ -425,10 +428,11 @@ function onRecStop(){
   openD('saved');
 }
 /* ===== Loud alarm (manual only) ===== */
-var AL=null,SAFE=null;
+var AL=null,SAFE=null,AFTER=null,SMSLIVE=false;
+fetch(API+'/health').then(function(r){return r.json()}).then(function(d){SMSLIVE=!!d.sms_live}).catch(function(){});
 function startAlarm(){
   var C=window.AudioContext||window.webkitAudioContext;if(!C){toast('This browser can’t play the alarm');return}
-  var ctx=new C(),o=ctx.createOscillator(),g=ctx.createGain(),up=true;
+  var ctx=window.AUDX||new C(),o=ctx.createOscillator(),g=ctx.createGain(),up=true;window.AUDX=null;if(ctx.resume)ctx.resume();
   o.type='square';g.gain.value=1;o.connect(g);g.connect(ctx.destination);o.frequency.value=650;o.start();
   function say(){if(window.speechSynthesis){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance('Help! Emergency! Please call the police!');u.volume=1;speechSynthesis.speak(u)}}
   AL={ctx:ctx,o:o,tm:setInterval(function(){o.frequency.setValueAtTime(up?1100:650,ctx.currentTime);up=!up},450),sp:setInterval(say,7000)};
@@ -441,7 +445,7 @@ function stopAlarm(){
   try{AL.o.stop();AL.ctx.close()}catch(e){}
   if(AL.wl){try{AL.wl.release()}catch(e){}}
   if(window.speechSynthesis)speechSynthesis.cancel();
-  AL=null;dview('alarm');
+  AL=null;dview('alarm');if(SAFE&&SAFE.state==='armed')cancelSafety('alarm');
 }
 function okPhrase(){var i=$('#astopin');return !!i&&i.value.toLowerCase().replace(/[.!,\s]+/g,' ').trim()==='i am safe'}
 function tryStop(){if(okPhrase())stopAlarm();else{var m=$('#amsg');if(m)m.textContent='Type “I am safe” to stop the alarm.'}}
@@ -449,12 +453,12 @@ document.addEventListener('input',function(e){if(e.target.id==='astopin'&&okPhra
 /* ===== Safety timer: the SERVER holds the timer, so it still fires if the phone dies ===== */
 function armSafety(){
   var m=$('#cmsg'),c=[$('#c1').value.trim(),$('#c2').value.trim()].filter(Boolean),min=Number($('#cmin').value),name=$('#cname').value.trim();
-  if(!c.length){m.textContent='Please add at least one phone number.';return}
+  if(!c.length){AFTER=null;m.textContent='Please add at least one phone number.';return}
   function send(loc){
     fetch(API+'/safety/arm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contacts:c,minutes:min,name:name,location:loc})})
     .then(function(r){if(!r.ok)throw 0;return r.json()})
-    .then(function(d){SAFE={id:d.id,end:Date.now()+d.seconds*1000,state:'armed'};dview('chk');pollSafe()})
-    .catch(function(){m.textContent='We couldn’t start the timer, so it is NOT active. Check your connection and try again.'});
+    .then(function(d){SAFE={id:d.id,end:Date.now()+d.seconds*1000,state:'armed'};pollSafe();if(AFTER){var f=AFTER;AFTER=null;f()}else dview('chk')})
+    .catch(function(){if(AFTER){var f=AFTER;AFTER=null;f();toast('The alert to your trusted people is NOT active (no connection), but the siren is on.');return}m.textContent='We couldn’t start the timer, so it is NOT active. Check your connection and try again.'});
   }
   if($('#cloc').checked&&navigator.geolocation){m.textContent='Getting your location…';navigator.geolocation.getCurrentPosition(function(p){send('https://www.google.com/maps?q='+p.coords.latitude.toFixed(5)+','+p.coords.longitude.toFixed(5))},function(){send('')},{timeout:8000})}
   else send('');
@@ -465,22 +469,35 @@ function pollSafe(){
     var left=Math.max(0,Math.round((SAFE.end-Date.now())/1000)),e=$('#cdown');
     if(e)e.textContent=Math.floor(left/60)+':'+('0'+(left%60)).slice(-2);
     if(++n%4===0||left===0)fetch(API+'/safety/status/'+SAFE.id).then(function(r){return r.json()}).then(function(d){
-      if(d.state!=='armed'){clearInterval(SAFE.tm);SAFE.state=d.state;if(drawer.classList.contains('open'))dview('chk')}
+      if(d.state!=='armed'){clearInterval(SAFE.tm);SAFE.state=d.state;if(drawer.classList.contains('open'))dview(AL?'alarm':'chk')}
     }).catch(function(){});
   },1000);
 }
-function cancelSafety(){
-  fetch(API+'/safety/checkin/'+SAFE.id,{method:'POST'}).then(function(r){if(!r.ok)throw 0;clearInterval(SAFE.tm);SAFE.state='cancelled';dview('chk')})
+function cancelSafety(v){
+  fetch(API+'/safety/checkin/'+SAFE.id,{method:'POST'}).then(function(r){if(!r.ok)throw 0;clearInterval(SAFE.tm);SAFE.state='cancelled';dview(v||'chk')})
   .catch(function(){toast('Couldn’t reach the server. The alert may still be sent.')});
 }
-DV.alarm=function(){return BACK+'<h3>Loud alarm</h3><p class="mute">A siren and a spoken call for help, to bring people nearby. You decide when to use it.</p>'+(AL?'<label for="astopin">To stop the alarm, type “I am safe”</label><input id="astopin" autocomplete="off" placeholder="I am safe"><button class="btn warn" data-act="astop" style="margin-top:12px">■ Stop alarm</button><p id="amsg" class="note" role="status"></p>':'<button class="btn pri" data-act="astart">🔊 Start loud alarm</button>')+'<ul><li>To switch it off you type “I am safe”, so a stray tap can’t stop it.</li><li>Turn your phone volume up. A web page can’t raise it for you.</li><li>It says “Help! Emergency! Please call the police!” in English.</li><li>A loud alarm can bring help, but it can also make an angry person more dangerous. Use it when you judge it is safer.</li></ul>'};
+var ADEMO='<p class="alert"><strong>Demo only.</strong> No real message is sent yet, so do not rely on this. If you are in danger, call 991.</p>';
+function alNote(){
+  if(SAFE&&SAFE.state==='armed')return SMSLIVE?'<p class="note">Your trusted people will be alerted in <strong id="cdown">…</strong> unless you type “I am safe”. This still happens if someone turns the volume down or closes this page.</p>':'<p class="note"><strong>Demo:</strong> the timer is running (<strong id="cdown">…</strong>) but no real message will be sent.</p>';
+  if(SAFE&&SAFE.state==='sent')return SMSLIVE?'<p class="note"><strong>Your trusted people were alerted.</strong></p>':'<p class="note"><strong>Demo finished. No message was really sent.</strong></p>';
+  if(SAFE&&SAFE.state==='failed')return '<p class="alert"><strong>We couldn’t send the alert. Please call or message someone you trust now, or call 991.</strong></p>';
+  return '';
+}
+var ALSTART='<label class="rd"><input type="checkbox" id="alink"> Also alert my trusted people if I don’t stop it</label><div id="afields" hidden><label for="cname">Your first name (optional)</label><input id="cname" maxlength="30"><label for="c1">Trusted phone number (with country code)</label><input id="c1" type="tel" placeholder="+251…"><label for="c2">Second number (optional)</label><input id="c2" type="tel"><label for="cmin">Alert them if I haven’t stopped it after</label><select id="cmin"><option value="3">3 minutes</option><option value="5" selected>5 minutes</option><option value="10">10 minutes</option></select><label class="rd"><input type="checkbox" id="cloc"> Include my location in the alert</label><!--D--></div><button class="btn pri" data-act="astart" style="margin-top:14px">🔊 Start loud alarm</button><p id="cmsg" class="note" role="status"></p>';
+function startAlarmClick(){
+  var C=window.AudioContext||window.webkitAudioContext;if(C){window.AUDX=new C();if(window.AUDX.resume)window.AUDX.resume()}
+  var l=$('#alink');
+  if(l&&l.checked){AFTER=startAlarm;armSafety()}else startAlarm();
+}
+DV.alarm=function(){return BACK+'<h3>Loud alarm</h3><p class="mute">A siren and a spoken call for help, to bring people nearby. You decide when to use it.</p>'+(AL?'<label for="astopin">To stop the alarm, type “I am safe”</label><input id="astopin" autocomplete="off" placeholder="I am safe"><button class="btn warn" data-act="astop" style="margin-top:12px">■ Stop alarm</button><p id="amsg" class="note" role="status"></p>'+alNote():ALSTART.replace('<!--D-->',SMSLIVE?'':ADEMO))+'<ul><li>To switch it off you type “I am safe”, so a stray tap can’t stop it.</li><li>Turn your phone volume up. A web page can’t raise it for you.</li><li>It says “Help! Emergency! Please call the police!” in English.</li><li>A loud alarm can bring help, but it can also make an angry person more dangerous. Use it when you judge it is safer.</li></ul>'};
 DV.chk=function(){
   if(SAFE&&SAFE.state==='armed')return BACK+'<h3>Timer is running</h3><p style="font-size:2.4rem;margin:6px 0" id="cdown">…</p><p class="mute">If you don’t tap “I’m OK” before it reaches zero, your trusted contacts are alerted. This works even if you close this page or your phone dies.</p><button class="btn pri" data-act="cok">I’m OK, cancel the alert</button>';
   if(SAFE&&SAFE.state==='sent')return BACK+'<h3>Alert sent</h3><p>Your trusted contacts were alerted.</p><button class="btn" data-act="reset">Set a new timer</button>';
   if(SAFE&&SAFE.state==='cancelled')return BACK+'<h3>You’re marked OK</h3><p>The alert was cancelled.</p><button class="btn" data-act="reset">Set a new timer</button>';
-  return BACK+'<h3>Safety timer</h3><p class="mute">If you don’t tap “I’m OK” in time, we alert the people you trust.</p><label for="cname">Your first name (optional)</label><input id="cname" maxlength="30"><label for="c1">Trusted phone number (with country code)</label><input id="c1" type="tel" placeholder="+251…"><label for="c2">Second number (optional)</label><input id="c2" type="tel"><label for="cmin">Alert them after</label><select id="cmin"><option value="3">3 minutes</option><option value="5" selected>5 minutes</option><option value="10">10 minutes</option></select><label class="rd"><input type="checkbox" id="cloc"> Include my location in the alert</label><button class="btn pri" data-act="arm" style="margin-top:14px">Start safety timer</button><p id="cmsg" class="note" role="status"></p><p class="note">Numbers are kept in the server’s memory only until the timer ends, then forgotten. Demo: the SMS is simulated until an SMS provider is connected.</p>';
+  return BACK+'<h3>Safety timer</h3><p class="mute">If you don’t tap “I’m OK” in time, we alert the people you trust.</p><label for="cname">Your first name (optional)</label><input id="cname" maxlength="30"><label for="c1">Trusted phone number (with country code)</label><input id="c1" type="tel" placeholder="+251…"><label for="c2">Second number (optional)</label><input id="c2" type="tel"><label for="cmin">Alert them after</label><select id="cmin"><option value="3">3 minutes</option><option value="5" selected>5 minutes</option><option value="10">10 minutes</option></select><label class="rd"><input type="checkbox" id="cloc"> Include my location in the alert</label><button class="btn pri" data-act="arm" style="margin-top:14px">Start safety timer</button><p id="cmsg" class="note" role="status"></p><p class="note">Numbers are kept in the server’s memory only until the timer ends, then forgotten.'+(SMSLIVE?'':' Demo: the SMS is simulated until an SMS provider is connected.')+'</p>';
 };
-var ACT={rec:startRec,loc:getLoc,astart:startAlarm,astop:tryStop,arm:armSafety,cok:cancelSafety,reset:function(){SAFE=null;dview('chk')},exit:function(){quickExit()},
+var ACT={rec:startRec,loc:getLoc,astart:startAlarmClick,astop:tryStop,arm:armSafety,cok:cancelSafety,reset:function(){SAFE=null;dview('chk')},exit:function(){quickExit()},
   copy:function(){try{navigator.clipboard.writeText(msgText()).then(function(){toast('Copied')})}catch(e){toast('Copy is not available here')}},
   nshare:function(){navigator.share({text:msgText()}).catch(function(){})},
   discard:function(){if(REC.url)URL.revokeObjectURL(REC.url);REC={};dview('menu')}};
@@ -495,7 +512,7 @@ document.addEventListener('click',function(e){
   else if(b.dataset.v){dview(b.dataset.v)}
   else if(b.dataset.act&&ACT[b.dataset.act]){ACT[b.dataset.act]()}
 });
-document.addEventListener('change',function(e){if(e.target.id==='dcity')$('#nlist').innerHTML=numList(e.target.value)});
+document.addEventListener('change',function(e){if(e.target.id==='dcity')$('#nlist').innerHTML=numList(e.target.value);if(e.target.id==='alink')$('#afields').hidden=!e.target.checked});
 window.addEventListener('hashchange',function(){if(!DG.isLocked())render()});
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;$('#inst').hidden=false});
 window.addEventListener('appinstalled',function(){$('#inst').hidden=true});
