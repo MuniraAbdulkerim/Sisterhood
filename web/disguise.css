@@ -1,0 +1,42 @@
+/* Hide the real app while the disguise is showing (class is set by the script in <head>, before first paint). */
+html.dg-locked body > *:not(#dg) { display: none !important }
+html.dg-locked, html.dg-locked body { background: #fff !important }
+
+/* ===== Decoy apps. Everything is scoped to .dg and deliberately ordinary. ===== */
+#dg.dg { position: fixed; inset: 0; z-index: 300; overflow: auto }
+.dg, .dg * { box-sizing: border-box }
+.dg { min-height: 100dvh; font-family: Roboto, system-ui, sans-serif; font-size: 16px; line-height: 1.4; background: #fff; color: #111; color-scheme: light }
+.dg main { margin: auto; display: flex; flex-direction: column; gap: 12px }
+.dg h2, .dg p { margin: 0 }
+.dg h2 { font: 600 1.5rem Roboto, system-ui, sans-serif; color: inherit }
+.dg form { display: block; margin: 0 }
+.dg form input { margin-bottom: 8px }
+.dg button, .dg input, .dg textarea, .dg select { font: inherit; width: 100%; min-height: 48px; padding: 12px; border-radius: 10px; border: 1px solid #ccc; background: #fff; color: #111; cursor: pointer }
+.dg button:focus-visible, .dg input:focus-visible, .dg textarea:focus-visible { outline: 2px solid #3a5f8f; outline-offset: 2px }
+.dg .empty { text-align: center; color: #667; padding: 24px }
+.dg .util { min-height: 100dvh; max-width: 420px; padding: 20px }
+.dg .util button { box-shadow: none; font-weight: 400 }
+.dg .calc { background: #121212; color: #fff; justify-content: flex-end }
+.dg .screen { font-size: 3rem; text-align: right; min-height: 5rem; overflow-wrap: anywhere }
+.dg .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px }
+.dg .calc .keys button { aspect-ratio: 1; border-radius: 50%; border: 0; background: #2b2b2b; color: #fff; font-size: 1.6rem; padding: 0 }
+.dg .calc .keys .op { background: #3a5f8f }
+.dg .calc .keys button:last-child { grid-column: 1 / -1; aspect-ratio: auto; border-radius: 40px; min-height: 64px }
+.dg .weather { background: linear-gradient(#3f7fbf, #a9cdea); color: #fff; text-align: center }
+.dg .weather input, .dg .weather button { color: #123; margin-top: 8px }
+.dg .notes { background: #fffdf3 }
+.dg .notes p { white-space: pre-wrap; overflow-wrap: anywhere; padding: 10px 0; border-bottom: 1px solid #e6e0c0 }
+
+/* ===== Setup / change screen (shown on the public site, so it uses the site's own look) ===== */
+#dg.dg-setup { position: fixed; inset: 0; z-index: 300; overflow: auto; background: var(--bg1, #faf7fd); color: var(--ink, #3b2257) }
+.dgs-box { max-width: 520px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 28px) 20px calc(env(safe-area-inset-bottom, 0px) + 40px) }
+.dgs-box h2 { font: 400 1.9rem/1.2 Georgia, serif; margin: 0 0 10px }
+.dgs-box .mute { color: var(--mute, #645e72) }
+.dgs-opt { display: flex !important; align-items: center; gap: 14px; margin: 0 0 10px !important; padding: 12px 14px; border: 1.5px solid var(--line, #e8e0f1); border-radius: 18px; background: var(--card, #fff); color: var(--ink, #3b2257); font-size: 1rem !important; cursor: pointer }
+.dgs-opt:has(input:checked) { border-color: var(--acc, #70499b); box-shadow: 0 0 0 2px var(--acc, #70499b) inset }
+.dgs-opt input { flex: none; width: 20px !important; height: 20px; padding: 0; accent-color: var(--acc, #70499b) }
+.dgs-opt img { flex: none; width: 44px; height: 44px; border-radius: 10px }
+.dgs-opt small { display: block; color: var(--mute, #645e72); font-size: .88rem }
+.dgs-err { color: var(--warn, #a8432f); min-height: 1.4em; margin: 10px 0 0 }
+.dgs-box .btn { display: block; width: 100%; text-align: center; margin: 12px 0 0 }
+.dgs-box ol { padding-left: 20px; color: var(--mute, #645e72) }

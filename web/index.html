@@ -4,10 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#6f4a9a">
-<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>Sisterhood</title>
+<link rel="stylesheet" href="disguise.css">
+<script>
+/* If a disguise is set up, show it from the first paint: neutral title, icon, install manifest. */
+(function(){try{
+var s=JSON.parse(localStorage.getItem('dg-setup')||'null'),K=s&&{calculator:['Calculator','#121212'],weather:['Weather','#3f7fbf'],notes:['Notes','#f4c430']}[s.kind];
+if(!K)return;
+var d=document,h=d.head;
+d.documentElement.classList.add('dg-locked');
+d.title=K[0];
+h.querySelector('link[rel=icon]').href='icons/'+s.kind+'-192.png';
+h.querySelector('link[rel=apple-touch-icon]').href='icons/'+s.kind+'-192.png';
+h.querySelector('meta[name=theme-color]').content=K[1];
+var m=d.createElement('link');m.rel='manifest';m.href='manifest-'+s.kind+'.webmanifest';h.appendChild(m);
+}catch(e){}})();
+</script>
 <style>
 :root{--bg1:#faf7fd;--bg2:#fcecf0;--ink:#3d1f5e;--mute:#5f5875;--acc:#6f4a9a;--onacc:#fff;--card:rgba(255,255,255,.8);--line:#e3d9f0;--warn:#a8432f;--warnbg:#fbe7e2;color-scheme:light}
 *,*::before,*::after{box-sizing:border-box}
@@ -156,7 +170,7 @@ h2{font-weight:400;color:var(--ink)}
 <body>
 <header><div class="bar">
 <a class="logo" href="#home">Sisterhood.</a><nav id="nav"></nav>
-<div class="tools"><div class="lang" id="lang"></div><button class="pill" id="inst" hidden></button><button class="pill" id="exit"></button></div>
+<div class="tools"><div class="lang" id="lang"></div><button class="pill" id="inst" hidden></button><button class="pill" id="lockbtn" data-dg="lock" hidden></button><button class="pill" id="exit"></button></div>
 </div></header>
 <main id="app"></main>
 <button id="sos" aria-expanded="false" aria-controls="drawer">🆘 Emergency</button>
@@ -164,6 +178,8 @@ h2{font-weight:400;color:var(--ink)}
 <div id="cover" hidden></div>
 <button id="astop" hidden data-act="stopalarm">■ Stop alarm</button>
 <div id="toast" role="status"></div>
+<div id="dg" hidden></div>
+<script src="disguise.js"></script>
 <script>
 var lang='en',hist=[],dp=null,API='';
 var T={
@@ -249,14 +265,19 @@ V.home=function(){
   return '<section class="hero"><div class="btns top"><button class="btn pri" '+go('support')+'>'+t('need')+'</button><button class="btn" '+go('helper')+'>'+t('help')+'</button></div><span class="eyebrow"><i></i>'+t('eyebrow')+'</span><h1>'+t('h1a')+'<em>'+t('h1b')+'</em></h1><p class="mute" style="max-width:560px;font-size:1.15rem">'+t('sub')+'</p><p class="note">'+t('priv')+'</p>'+(lang==='om'?'<p class="note">'+T.en.draft+'</p>':'')+'</section>'
   +carousel()
   +'<section id="about" class="sec"><h2>About us</h2><p class="mute" style="max-width:640px">Sisterhood is a private, friendly space for women who have experienced gender-based violence, and for the people who want to help them.</p><p class="mute" style="max-width:640px">We don’t ask you to fill in forms or prove anything. You choose what to share, who sees it and what happens next. Everything here is built to keep you safe first.</p></section>'
-  +'<section id="app" class="sec"><div class="box" style="padding:28px"><h2>Keep Sisterhood on your phone</h2><p class="mute" style="max-width:600px">It’s a small web app, not a store download. It installs straight from this page in a few seconds.</p><ul class="ticks"><li>No app store, no account, no sign-up</li><li>Installing never asks for your contacts, camera or location</li><li>Works offline, so help pages and emergency numbers load without internet</li><li>Remove it any time, like any other app</li></ul><div class="btns"><button class="btn pri" data-inst="1">⬇ Install Sisterhood</button></div><p class="note"><strong>iPhone:</strong> tap Share, then “Add to Home Screen”. <strong>Android:</strong> open the browser menu (⋮), then “Install app”.</p><p class="note">An installed app can still be seen on a shared phone. A neutral name and icon option is coming.</p></div></section>';
+  +appSection();
 };
+function appSection(){
+  var made=DG.get();
+  if(made)return '<section id="getapp" class="sec"><div class="box" style="padding:28px"><h2>Your private app</h2><p class="mute" style="max-width:600px">On your phone this app appears as “'+DG.label()+'” and opens only with your PIN. It locks by itself after a minute without a touch, or right away with the 🔒 Lock button.</p><div class="btns"><button class="btn pri" data-dg="change">Change disguise or PIN</button><button class="btn" data-dg="remove">Remove disguise</button></div></div></section>';
+  return '<section id="getapp" class="sec"><div class="box" style="padding:28px"><h2>Keep Sisterhood on your phone</h2><p class="mute" style="max-width:600px">It’s a small web app, not a store download. It installs straight from this page in a few seconds.</p><ul class="ticks"><li>No app store, no account, no sign-up</li><li>Installing never asks for your contacts, camera or location</li><li>Works offline, so help pages and emergency numbers load without internet</li><li>Remove it any time, like any other app</li></ul><div class="btns"><button class="btn pri" data-dg="setup">⬇ Get the app</button></div><p class="note">Next you choose how it looks on your phone (a Calculator, Weather or Notes app) and set a PIN that opens it.</p><p class="note"><strong>iPhone:</strong> tap Share, then “Add to Home Screen”. <strong>Android:</strong> the install button appears after you set your PIN.</p></div></section>';
+}
 function render(){
   var r=location.hash.slice(1)||'home';if(!V[r])r='home';
   document.documentElement.lang=lang==='am'?'am':'en';
   $('#nav').innerHTML=LINKS.map(function(l){return l[1]?'<a href="#'+l[0]+'"'+(l[0]===r?' class="on"':'')+'>'+t(l[0])+'</a>':'<a href="#home" data-sec="'+l[0]+'">'+t(l[0])+'</a>'}).join('');
   $('#lang').innerHTML=[['en','EN'],['am','አማ'],['om','OR']].map(function(x){return '<button data-lang="'+x[0]+'"'+(x[0]===lang?' class="on"':'')+'>'+x[1]+'</button>'}).join('');
-  $('#exit').textContent=t('exit');$('#sos').textContent='🆘 '+t('emergency');$('#inst').textContent='⬇ '+t('install');
+  $('#exit').textContent=t('exit');$('#sos').textContent='🆘 '+t('emergency');$('#inst').textContent='⬇ '+t('install');var lb=$('#lockbtn');lb.hidden=!DG.get();lb.textContent='🔒 '+DG.t('lock');
   clearInterval(CAR_T);app.innerHTML=V[r]();if(r==='chat')initChat();if(r==='home')initCar();window.scrollTo(0,0);
 }
 function bubble(cls,txt){var d=document.createElement('div');d.className='b '+cls;d.textContent=txt;$('#log').appendChild(d);$('#log').scrollTop=1e6;return d}
@@ -279,9 +300,10 @@ function send(m){
 function quickExit(){hist=[];app.innerHTML='';location.replace('https://www.google.com')}
 document.addEventListener('click',function(e){
   var el=e.target.closest('button,a');if(!el)return;
-  if(el.dataset.sec){e.preventDefault();goSec(el.dataset.sec);return}
+  if(el.dataset.dg){e.preventDefault();DG.act(el.dataset.dg);return}
+  if(el.dataset.sec){e.preventDefault();if(el.dataset.sec==='app'){if(!DG.get()){DG.openSetup();return}goSec('getapp');return}goSec(el.dataset.sec);return}
   if(el.id==='exit')quickExit();
-  else if(el.id==='inst'||el.dataset.inst){doInstall()}
+  else if(el.id==='inst'){doInstall()}
   else if(el.dataset.lang){lang=el.dataset.lang;render()}
   else if(el.dataset.go){location.hash=el.dataset.go}
 });
@@ -420,13 +442,21 @@ document.addEventListener('click',function(e){
   else if(b.dataset.act&&ACT[b.dataset.act]){ACT[b.dataset.act]()}
 });
 document.addEventListener('change',function(e){if(e.target.id==='dcity')$('#nlist').innerHTML=numList(e.target.value)});
-window.addEventListener('hashchange',render);
+window.addEventListener('hashchange',function(){if(!DG.isLocked())render()});
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;$('#inst').hidden=false});
 window.addEventListener('appinstalled',function(){$('#inst').hidden=true});
 var standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if(!standalone&&/iphone|ipad/i.test(navigator.userAgent))$('#inst').hidden=false;
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js');
-render();
+DG.init({
+  lang:function(){return lang},
+  busy:function(){return !!(AL||(REC&&REC.mr&&REC.mr.state==='recording')||(REC&&REC.url&&drawer.classList.contains('open')))},
+  onLock:function(){hist=[];clearInterval(CAR_T);app.innerHTML='';closeD();if(history.replaceState)history.replaceState(null,'',location.pathname+location.search)},
+  onUnlock:function(){render()},
+  onChange:function(){render()},
+  install:doInstall
+});
+if(!DG.isLocked())render();
 </script>
 </body>
 </html>
