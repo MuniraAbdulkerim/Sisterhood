@@ -1,17 +1,24 @@
-import json, re, threading, time, uuid
+import json, os, re, secrets, threading, time, urllib.error, urllib.request, uuid
+from datetime import date
 from pathlib import Path
 
-from anthropic import Anthropic
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-load_dotenv()
-MODEL = "claude-sonnet-5-5"
 BASE = Path(__file__).parent
-SERVICES = json.loads((BASE / "data" / "services.json").read_text(encoding="utf-8"))
+load_dotenv(BASE / ".env")   # secrets live in api/.env, never in git
+GEMINI_KEY = os.getenv("GEMINI_API_KEY", "")
+# Tried in order. Change the first one in .env with GEMINI_MODEL=... if Google retires it.
+MODELS = [m for m in [os.getenv("GEMINI_MODEL"), "gemini-3.5-flash-lite", "gemini-3.8-flash"] if m]
+if not GEMINI_KEY:
+    print("WARNING: GEMINI_API_KEY not found. Put it in api/.env, chat will not work without it.")
+
+# Services with a real phone number only. Entries still marked TODO are never shown to her.
+ALL_SERVICES = json.loads((BASE / "data" / "services.json").read_text(encoding="utf-8"))
+SERVICES = [s for s in ALL_SERVICES if str(s.get("phone", "")).strip().upper() not in ("", "TODO")]
 
 SYSTEM = f"""You are the Sisterhood assistant, a warm, informal helper for women
 who may have experienced gender-based violence. Rules:
@@ -20,108 +27,277 @@ who may have experienced gender-based violence. Rules:
 - Be short, kind and calm. Offer choices. Never pressure her to report or call police.
 - Only recommend services from this directory, by id:
 {json.dumps(SERVICES, ensure_ascii=False)}
+- If nothing in the directory fits, say so honestly. Never invent an organisation or a phone number.
 - Never give legal verdicts, diagnoses or promises.
 - If she may be in immediate danger or mentions self-harm, set risk to "high".
 Return ONLY JSON: {{"reply": "...", "risk": "normal|high", "sources": ["service-id", ...]}}"""
 
-_client = None
-def get_client():
-    global _client
-    if _client is None:
-        _client = Anthropic()
-    return _client
+# ---------- Abuse protection ----------
+HITS: dict = {}
+HITS_LOCK = threading.Lock()
+DAILY_CHAT_CAP = int(os.getenv("DAILY_CHAT_CAP", "1000"))   # protects your free quota or your wallet
+DAILY = {"day": date.today(), "n": 0}
+
+def client_ip(req: Request) -> str:
+    if os.getenv("TRUST_PROXY") == "1":          # only turn on behind a host that sets X-Forwarded-For
+        fwd = req.headers.get("x-forwarded-for", "")
+        if fwd:
+            return fwd.split(",")[0].strip()
+    return req.client.host if req.client else "unknown"
+
+def limit(req: Request, name: str, n: int, per: int = 60):
+    """At most n calls per `per` seconds for each visitor."""
+    key, now = (name, client_ip(req)), time.time()
+    with HITS_LOCK:
+        recent = [t for t in HITS.get(key, []) if now - t < per]
+        if len(recent) >= n:
+            HITS[key] = recent
+            raise HTTPException(429, "Too many requests")
+        recent.append(now)
+        HITS[key] = recent
+        if len(HITS) > 5000:                      # keep memory small
+            for k in [k for k, v in HITS.items() if not v or now - v[-1] > 3600]:
+                HITS.pop(k, None)
+
+# ---------- Gemini ----------
+SAFETY_OFF = [{"category": c, "threshold": "BLOCK_ONLY_HIGH"} for c in (
+    "HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH",
+    "HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_DANGEROUS_CONTENT")]
+
+def call_gemini(system: str, msgs: list) -> str:
+    """msgs: [{"role": "user"|"assistant", "content": str}]. Returns the model text."""
+    contents = []
+    for m in msgs:
+        role = "user" if m["role"] == "user" else "model"
+        if contents and contents[-1]["role"] == role:      # Gemini likes alternating turns
+            contents[-1]["parts"][0]["text"] += "\n" + m["content"]
+        else:
+            contents.append({"role": role, "parts": [{"text": m["content"]}]})
+    body = json.dumps({
+        "systemInstruction": {"parts": [{"text": system}]},
+        "contents": contents,
+        "generationConfig": {"maxOutputTokens": 2500, "temperature": 0.7,
+                             "responseMimeType": "application/json"},
+        "safetySettings": SAFETY_OFF,   # default filters can block talk about abuse, which is her whole topic
+    }).encode("utf-8")
+    last = None
+    for model in MODELS:
+        req = urllib.request.Request(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+            data=body, method="POST",
+            headers={"Content-Type": "application/json", "x-goog-api-key": GEMINI_KEY})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                data = json.loads(r.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            last = f"{model}: HTTP {e.code} {e.read().decode('utf-8', 'replace')[:300]}"
+            print("GEMINI ERROR:", last)
+            continue                      # try the next model
+        except Exception as e:
+            last = f"{model}: {e!r}"
+            print("GEMINI ERROR:", last)
+            continue
+        parts = ((data.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
+        text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+        if text.strip():
+            return text
+        print("GEMINI EMPTY:", model, json.dumps(data)[:300])   # blocked or empty
+        return ""
+    raise RuntimeError(last or "no model worked")
 
 def scrub(text: str) -> str:
     text = re.sub(r"\+?\d[\d\s\-]{6,}\d", "[number]", text)
     return re.sub(r"\S+@\S+", "[email]", text)
 
+# ---------- App ----------
+# Same-origin needs no CORS at all. These are only for Live Server style local testing.
+ORIGINS = ["http://127.0.0.1:8000", "http://localhost:8000",
+           "http://127.0.0.1:5500", "http://localhost:5500"]
+ORIGINS += [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()]
+
 app = FastAPI(title="Sisterhood API")
-app.add_middleware(CORSMiddleware, allow_origins=["*"],
-                   allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=ORIGINS,
+                   allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    return {"status": "ok", "chat_key_set": bool(GEMINI_KEY), "sms_live": SMS_LIVE}
 
 # ---------- Chat ----------
+FALLBACK = "I'm here. I had a little trouble answering just now. Can you say that again?"
+
 class ChatIn(BaseModel):
-    message: str
-    history: list[dict] = []
+    message: str = Field(max_length=2000)
+    history: list[dict] = Field(default=[], max_length=20)
+    lang: str = Field(default="en", max_length=8)
+
+def clean_history(history):
+    out = []
+    for m in history[-8:]:
+        role, content = m.get("role"), m.get("content")
+        if role in ("user", "assistant") and isinstance(content, str) and content.strip():
+            out.append({"role": role, "content": scrub(content[:2000])})
+    while out and out[0]["role"] != "user":      # the conversation has to start with the user
+        out.pop(0)
+    return out
+
+def parse_reply(text: str) -> dict:
+    """The model is asked for JSON but sometimes adds words or code fences around it."""
+    text = text.strip()
+    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text).strip()
+    candidates = [text]
+    a, b = text.find("{"), text.rfind("}")
+    if a != -1 and b > a:
+        candidates.append(text[a:b + 1])
+    for c in candidates:
+        try:
+            d = json.loads(c)
+            if isinstance(d, dict) and isinstance(d.get("reply"), str):
+                return d
+        except Exception:
+            pass
+    if text.startswith("{") or '"reply"' in text:   # broken JSON: never show that to her
+        m = re.search(r'"reply"\s*:\s*"((?:[^"\\]|\\.)*)', text)
+        if m:
+            try:
+                return {"reply": json.loads('"' + m.group(1) + '"'), "risk": "normal", "sources": []}
+            except Exception:
+                pass
+        return {"reply": FALLBACK, "risk": "normal", "sources": []}
+    return {"reply": text, "risk": "normal", "sources": []}
 
 @app.post("/chat")
-def chat(body: ChatIn):
-    msgs = [{"role": m["role"], "content": scrub(m["content"])} for m in body.history[-8:]]
+def chat(body: ChatIn, request: Request):
+    limit(request, "chat", 20, 60)
+    today = date.today()
+    with HITS_LOCK:
+        if DAILY["day"] != today:
+            DAILY["day"], DAILY["n"] = today, 0
+        DAILY["n"] += 1
+        over = DAILY["n"] > DAILY_CHAT_CAP
+    if over:
+        print("DAILY CHAT CAP reached")
+        raise HTTPException(503, "Assistant is busy")
+    msgs = clean_history(body.history)
     msgs.append({"role": "user", "content": scrub(body.message)})
+    system = SYSTEM + f"\nThe app language is set to: {body.lang}. If she writes in another language, follow her."
     try:
-        r = get_client().messages.create(model=MODEL, max_tokens=600, system=SYSTEM, messages=msgs)
+        text = call_gemini(system, msgs)
     except Exception as e:
-        print("CHAT ERROR:", e)
+        print("CHAT ERROR:", repr(e))
         raise HTTPException(503, "Assistant unavailable")
-    text = r.content[0].text.strip()
-    text = re.sub(r"^```(?:json)?|```$", "", text).strip()
-    try:
-        data = json.loads(text)
-    except Exception:
-        data = {"reply": text, "risk": "normal", "sources": []}
-    data["services"] = [s for s in SERVICES if s["id"] in data.get("sources", [])]
-    return data
+    if not text.strip():
+        text = json.dumps({"reply": FALLBACK, "risk": "normal", "sources": []})
+    data = parse_reply(text)
+    risk = "high" if data.get("risk") == "high" else "normal"
+    ids = data.get("sources") if isinstance(data.get("sources"), list) else []
+    return {"reply": data["reply"], "risk": risk,
+            "services": [s for s in SERVICES if s["id"] in ids]}
 
 # ---------- Share an opportunity ----------
+OPP_FILE = BASE / "data" / "opportunities.json"
+OPP_LOCK = threading.Lock()
+
 class Opp(BaseModel):
-    type: str
-    title: str
-    link: str = ""
-    details: str = ""
+    type: str = Field(max_length=30)
+    title: str = Field(min_length=1, max_length=120)
+    link: str = Field(default="", max_length=300)
+    details: str = Field(default="", max_length=1500)
+
+def read_opps():
+    return json.loads(OPP_FILE.read_text(encoding="utf-8")) if OPP_FILE.exists() else []
 
 @app.post("/opportunities")
-def add_opportunity(o: Opp):
-    path = BASE / "data" / "opportunities.json"
-    items = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
-    items.append({**o.model_dump(), "status": "pending"})
-    path.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+def add_opportunity(o: Opp, request: Request):
+    limit(request, "opp", 5, 600)
+    with OPP_LOCK:
+        items = read_opps()
+        if len(items) >= 2000:
+            raise HTTPException(503, "Inbox is full")
+        items.append({**o.model_dump(), "status": "pending", "received": int(time.time())})
+        OPP_FILE.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
     return {"ok": True}
 
-# ---------- Safety timer (SMS is simulated) ----------
-SAFETY = {}
+@app.get("/admin/opportunities")
+def review_opportunities(x_admin_token: str = Header(default="")):
+    """Moderator view. Off unless ADMIN_TOKEN is set in .env. Send it in the X-Admin-Token header."""
+    token = os.getenv("ADMIN_TOKEN", "")
+    if not token or not secrets.compare_digest(x_admin_token, token):
+        raise HTTPException(404, "Not found")
+    with OPP_LOCK:
+        return [{"n": i, **item} for i, item in enumerate(read_opps())]
+
+# ---------- Safety timer ----------
+# SMS_LIVE stays False until send_sms really sends a text. While it is False the app tells her
+# plainly that nothing is sent. Check Ethiopia coverage with the SMS provider before changing it.
+SMS_LIVE = False
+SAFETY: dict = {}
+MAP_PREFIX = "https://www.google.com/maps?q="
 
 class Arm(BaseModel):
-    contacts: list[str]
+    contacts: list[str] = Field(max_length=3)
     minutes: int = 5
-    name: str = ""
-    location: str = ""
+    name: str = Field(default="", max_length=30)
+    location: str = Field(default="", max_length=200)
 
 def send_sms(number: str, text: str):
-    # DEMO ONLY: replace with a real SMS provider after checking Ethiopia coverage.
-    print(f"[SIMULATED SMS] to ***{number[-3:]}: {text}")
+    if not SMS_LIVE:
+        print(f"[DEMO, NOTHING SENT] SMS to ***{number[-3:]}: {text}")
+        return
+    raise NotImplementedError("Connect an SMS provider here before setting SMS_LIVE = True")
 
 def fire(sid: str):
     s = SAFETY.get(sid)
     if not s or s["state"] != "armed":
         return
-    for n in s["contacts"]:
-        send_sms(n, s["text"])
-    s["state"] = "sent"
-    s["contacts"] = []
+    ok = True
+    try:
+        for n in s["contacts"]:
+            send_sms(n, s["text"])
+    except Exception as e:
+        ok = False
+        print("SMS ERROR:", repr(e))
+    s["state"] = "sent" if ok else "failed"   # never claim "sent" if it was not
+    s["contacts"] = []                         # forget numbers as soon as we are done
     s["text"] = ""
 
+def tidy_safety():
+    now = time.time()
+    for k in [k for k, v in SAFETY.items() if v["state"] != "armed" and now - v["expires"] > 3600]:
+        SAFETY.pop(k, None)
+
 @app.post("/safety/arm")
-def arm(a: Arm):
+def arm(a: Arm, request: Request):
+    limit(request, "arm", 5, 600)
+    tidy_safety()
+    if sum(1 for v in SAFETY.values() if v["state"] == "armed") >= 200:
+        raise HTTPException(503, "Busy")
     minutes = max(1, min(a.minutes, 30))
-    contacts = [c.strip() for c in a.contacts if c.strip()][:3]
+    contacts = []
+    for c in a.contacts:
+        c = re.sub(r"[\s\-()]", "", c.strip())
+        if not c:
+            continue
+        if not re.fullmatch(r"\+?\d{7,15}", c):
+            raise HTTPException(400, "Check the phone number")
+        contacts.append(c)
     if not contacts:
         raise HTTPException(400, "A contact is required")
+    loc = a.location.strip()
+    if loc and not loc.startswith(MAP_PREFIX):
+        loc = ""
     sid = uuid.uuid4().hex
     who = a.name.strip() or "Someone who trusts you"
     text = f"{who} may be in danger and did not check in. "
-    if a.location:
-        text += f"Last location: {a.location} "
+    if loc:
+        text += f"Last location: {loc} "
     text += "Please call them or get help."
     t = threading.Timer(minutes * 60, fire, args=[sid])
     t.daemon = True
     SAFETY[sid] = {"state": "armed", "expires": time.time() + minutes * 60,
                    "contacts": contacts, "text": text, "timer": t}
     t.start()
-    return {"id": sid, "seconds": minutes * 60}
+    return {"id": sid, "seconds": minutes * 60, "live": SMS_LIVE}
 
 @app.post("/safety/checkin/{sid}")
 def checkin(sid: str):
@@ -136,9 +312,9 @@ def checkin(sid: str):
 @app.get("/safety/status/{sid}")
 def safety_status(sid: str):
     s = SAFETY.get(sid)
-    if not s:
-        return {"state": "unknown"}
-    return {"state": s["state"], "remaining": max(0, int(s["expires"] - time.time()))}
+    if not s:     # the server restarted or forgot it: the app must tell her the timer is gone
+        return {"state": "unknown", "live": SMS_LIVE}
+    return {"state": s["state"], "live": SMS_LIVE, "remaining": max(0, int(s["expires"] - time.time()))}
 
 # ---------- Website (must stay LAST) ----------
 app.mount("/", StaticFiles(directory=str(BASE.parent / "web"), html=True), name="web")

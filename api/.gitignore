@@ -10,3 +10,5 @@ venv/
 
 # Python cache
 *.pyc
+# People's submissions, keep them out of GitHub
+data/opportunities.json
