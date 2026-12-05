@@ -131,6 +131,9 @@ input[type=radio],input[type=checkbox]{flex:none;width:20px;height:20px;padding:
 @media (prefers-reduced-motion:reduce){#drawer,#drawer.open{transition:none}}
 #inst{display:none!important}
 .btns.top{margin:0 0 30px}
+.telegram-cta{display:inline-flex;align-items:center;gap:10px;margin:4px 0 0;padding:12px 18px;border:1px solid #229ed9;border-radius:999px;background:#229ed9;color:#fff;text-decoration:none;font-weight:600;box-shadow:0 8px 20px rgba(34,158,217,.2)}
+.telegram-cta svg{width:24px;height:24px;flex:none}
+.telegram-cta:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 /* ===== Lovable-style light theme ===== */
 :root{--bg1:#faf7fd;--bg2:#fbeef2;--ink:#3b2257;--mute:#645e72;--acc:#70499b;--onacc:#fff;--card:#fff;--line:#e8e0f1;color-scheme:light}
 body{background:radial-gradient(1000px 700px at 0% 12%,rgba(205,185,240,.35),transparent 62%),radial-gradient(900px 700px at 100% 95%,rgba(250,205,218,.45),transparent 60%),#f9f6fd;font-family:Inter,system-ui,-apple-system,"Segoe UI","Noto Sans Ethiopic","Nyala",sans-serif}
@@ -241,7 +244,7 @@ img,svg,video{max-width:100%}
 var lang='en',hist=[],dp=null,API='';
 var T={
 en:{home:'Home',support:'Get support',helper:'Help someone',emergency:'Emergency',about:'About us',features:'Features',app:'Get the app',privacy:'Privacy',install:'Install app',exit:'✕ Quick exit',
-eyebrow:'A quiet place to begin',h1a:'Sometimes, all it takes is knowing ',h1b:'someone is there.',sub:'A space to find support, discover your options, and help someone feel less alone.',need:'I need support →',help:'I want to help someone',priv:'🔒 Private by design · No account needed to look around',
+eyebrow:'A quiet place to begin',h1a:'Sometimes, all it takes is knowing ',h1b:'someone is there.',sub:'A space to find support, discover your options, and help someone feel less alone.',need:'I need support →',tg:'💬 Chat with us on Telegram',help:'I want to help someone',priv:'🔒 Private by design · No account needed to look around',
 safeQ:'Are you safe right now?',safeSub:'There’s no wrong answer. We’ll go at your pace.',yes:'Yes, I’m safe',unsure:'I’m not sure',no:'No, I’m not safe',
 emTitle:'Your safety comes first',emSub:'If you can, move somewhere safer. You don’t have to explain anything when you call.',police:'Police',amb:'Ambulance',demo:'Demo data. Replace with verified local numbers before launch.',cont:'Continue to support',
 optTitle:'What would feel right today?',oTalk:'Talk to someone',oTalkS:'A gentle chat, any time',oEm:'Emergency numbers',oEmS:'Police, ambulance',oRep:'Report privately',oRepS:'You decide who sees it',oStor:'Stories',oStorS:'People who got through it',
@@ -251,7 +254,7 @@ d1:'Listen without judging',d2:'Say “I believe you” and “It’s not your f
 n1:'Confront the abuser',n2:'Pressure her to leave or report',n3:'Post about it or share her story',n4:'Promise things you can’t keep',n5:'Ask “why didn’t you leave?”',
 hlpEm:'If she is in immediate danger, call emergency services.',soon:'This page is next on the build list.',back:'← Back',ios:'On iPhone: tap Share, then “Add to Home Screen”.',draft:'Afaan Oromoo is a draft: shown in English until native speakers review it.'},
 am:{home:'መነሻ',support:'ድጋፍ ያግኙ',helper:'ሰው ይርዱ',emergency:'ድንገተኛ',about:'ስለ እኛ',features:'ባህሪያት',app:'መተግበሪያ ያግኙ',privacy:'ግላዊነት',install:'መተግበሪያ ጫን',exit:'✕ ውጣ',
-eyebrow:'ለመጀመር ጸጥ ያለ ቦታ',h1a:'አንዳንድ ጊዜ የሚያስፈልገው ',h1b:'አንድ ሰው እንዳለ ማወቅ ብቻ ነው።',sub:'ድጋፍ የሚያገኙበት፣ አማራጮችዎን የሚያውቁበት እና ሌላ ሰው ብቸኝነት እንዳይሰማው የሚረዱበት ቦታ።',need:'ድጋፍ እፈልጋለሁ →',help:'ሰው መርዳት እፈልጋለሁ',priv:'🔒 በንድፍ የግል ነው · ለማየት መለያ አያስፈልግም',
+eyebrow:'ለመጀመር ጸጥ ያለ ቦታ',h1a:'አንዳንድ ጊዜ የሚያስፈልገው ',h1b:'አንድ ሰው እንዳለ ማወቅ ብቻ ነው።',sub:'ድጋፍ የሚያገኙበት፣ አማራጮችዎን የሚያውቁበት እና ሌላ ሰው ብቸኝነት እንዳይሰማው የሚረዱበት ቦታ።',need:'ድጋፍ እፈልጋለሁ →',tg:'💬 በቴሌግራም ያውሩን',help:'ሰው መርዳት እፈልጋለሁ',priv:'🔒 በንድፍ የግል ነው · ለማየት መለያ አያስፈልግም',
 safeQ:'አሁን ደህና ቦታ ላይ ነዎት?',safeSub:'ትክክል ወይም ስህተት መልስ የለም። በእርስዎ ፍጥነት እንሄዳለን።',yes:'አዎ፣ ደህና ነኝ',unsure:'እርግጠኛ አይደለሁም',no:'አይደለሁም፣ አደጋ ላይ ነኝ',
 emTitle:'ደህንነትዎ በመጀመሪያ ይቀድማል',emSub:'ከቻሉ ወደ ደህና ቦታ ይሂዱ። ለመደወል ምንም ማብራራት አያስፈልግዎትም።',police:'ፖሊስ',amb:'አምቡላንስ',cont:'ወደ እርዳታ ይቀጥሉ',
 optTitle:'ዛሬ ምን ይሻልዎታል?',oTalk:'ከአንድ ሰው ጋር ይነጋገሩ',oTalkS:'ረጋ ያለ ውይይት፣ በማንኛውም ጊዜ',oEm:'የድንገተኛ ቁጥሮች',oEmS:'ፖሊስ፣ አምቡላንስ',oRep:'በሚስጥር ሪፖርት ያድርጉ',oRepS:'ማን እንዲያየው እርስዎ ይወስናሉ',oStor:'ታሪኮች',oStorS:'ችግሩን ያለፉ ሰዎች',
@@ -273,6 +276,7 @@ chat:function(){return '<div class="narrow"><h2>'+t('chatTitle')+'</h2><p class=
 know:function(){var d='',n='';for(var i=1;i<6;i++){d+='<li>'+t('d'+i)+'</li>';n+='<li>'+t('n'+i)+'</li>'}return '<button class="pill" '+go('helper')+'>'+t('back')+'</button><h2 style="margin-top:18px">'+t('hlpTitle')+'</h2><p class="mute">'+t('hlpSub')+'</p><div class="two"><div class="box"><strong>'+t('doT')+'</strong><ul>'+d+'</ul></div><div class="box"><strong>'+t('dontT')+'</strong><ul>'+n+'</ul></div></div><p style="margin-top:18px"><strong>'+t('hlpEm')+'</strong></p><a class="num" href="tel:991"><span>'+t('police')+'</span><span>991</span></a>'},
 report:function(){return soon('oRep')},stories:function(){return soon('oStor')}
 };
+var TG='https://t.me/SisterhoodSupportbot';
 var LINKS=[['about',0],['app',0]];
 function goSec(id){var r=location.hash.slice(1)||'home';function sc(){var e=document.getElementById(id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}if(r!=='home'){location.hash='home';setTimeout(sc,80)}else sc()}
 var CAR_T=null,TESTI_REAL=false;
@@ -319,7 +323,7 @@ document.addEventListener('submit',function(e){
 });
 function card(f){var i='<span class="ico">'+f[0]+'</span><h3>'+f[1]+'</h3><p>'+f[2]+'</p>';return f[3]?'<button class="card" '+go(f[3])+'>'+i+'</button>':'<div class="card"><span class="badge">Coming soon</span>'+i+'</div>'}
 V.home=function(){
-  return '<section class="hero"><div class="btns top"><button class="btn pri" '+go('support')+'>'+t('need')+'</button><button class="btn" '+go('helper')+'>'+t('help')+'</button></div><span class="eyebrow"><i></i>'+t('eyebrow')+'</span><h1>'+t('h1a')+'<em>'+t('h1b')+'</em></h1><p class="mute" style="max-width:560px;font-size:1.15rem">'+t('sub')+'</p><p class="note">'+t('priv')+'</p>'+(lang==='om'?'<p class="note">'+T.en.draft+'</p>':'')+'</section>'
+  return '<section class="hero"><div class="btns top"><button class="btn pri" '+go('support')+'>'+t('need')+'</button><button class="btn" '+go('helper')+'>'+t('help')+'</button></div><span class="eyebrow"><i></i>'+t('eyebrow')+'</span><h1>'+t('h1a')+'<em>'+t('h1b')+'</em></h1><p class="mute" style="max-width:560px;font-size:1.15rem">'+t('sub')+'</p><p class="note">'+t('priv')+'</p><a class="telegram-cta" href="'+TG+'" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#fff"/><path fill="#229ed9" d="M18.9 6.2 16.7 17c-.2.8-.8 1-1.4.6l-3.8-2.8-1.8 1.7c-.2.2-.4.4-.8.4l.3-3.9 7.1-6.4c.3-.3-.1-.4-.5-.2L7 12l-3.8-1.2c-.8-.2-.8-.8.2-1.2l14.8-5.7c.7-.3 1.3.2 1.1 1.3Z"/></svg><span>JOIN our community</span></a>'+(lang==='om'?'<p class="note">'+T.en.draft+'</p>':'')+'</section>'
   +carousel()
   +'<section id="about" class="sec"><h2>About us</h2><p class="mute" style="max-width:640px">አLEን is a private, friendly space for women who have experienced gender-based violence, and for the people who want to help them.</p><p class="mute" style="max-width:640px">We don’t ask you to fill in forms or prove anything. You choose what to share, who sees it and what happens next. Everything here is built to keep you safe first.</p></section>'
   +appSection();
