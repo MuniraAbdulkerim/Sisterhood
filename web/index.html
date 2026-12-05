@@ -10,7 +10,6 @@
 <title>Sisterhood</title>
 <style>
 :root{--bg1:#faf7fd;--bg2:#fcecf0;--ink:#3d1f5e;--mute:#5f5875;--acc:#6f4a9a;--onacc:#fff;--card:rgba(255,255,255,.8);--line:#e3d9f0;--warn:#a8432f;--warnbg:#fbe7e2;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg1:#1a1325;--bg2:#241822;--ink:#efe8fa;--mute:#b9aed0;--acc:#b794e6;--onacc:#1a1325;--card:rgba(42,32,56,.85);--line:#3b2e50;--warn:#f2a893;--warnbg:#3b221c;color-scheme:dark}}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI","Noto Sans Ethiopic","Nyala",sans-serif}
 header{position:sticky;top:0;z-index:10;background:var(--card);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
@@ -116,6 +115,41 @@ input[type=radio],input[type=checkbox]{flex:none;width:20px;height:20px;padding:
 .cc button{aspect-ratio:1;border-radius:50%;border:0;background:#333;color:#fff;font-size:1.4rem}
 .cc button.o{background:#ff9f0a}
 @media (prefers-reduced-motion:reduce){#drawer,#drawer.open{transition:none}}
+#inst{display:none!important}
+.btns.top{margin:0 0 30px}
+/* ===== Lovable-style light theme ===== */
+:root{--bg1:#faf7fd;--bg2:#fbeef2;--ink:#3b2257;--mute:#645e72;--acc:#70499b;--onacc:#fff;--card:#fff;--line:#e8e0f1;color-scheme:light}
+body{background:radial-gradient(1000px 700px at 0% 12%,rgba(205,185,240,.35),transparent 62%),radial-gradient(900px 700px at 100% 95%,rgba(250,205,218,.45),transparent 60%),#f9f6fd;font-family:Inter,system-ui,-apple-system,"Segoe UI","Noto Sans Ethiopic","Nyala",sans-serif}
+header{background:rgba(255,255,255,.78)}
+.bar{padding:20px 18px;gap:10px 22px}
+.logo{font-size:1.9rem;font-weight:400;color:var(--ink);letter-spacing:-.01em}
+nav a{color:var(--mute);font-size:1rem}
+.lang{padding:4px;border-color:var(--line);background:#fff}
+.lang button{padding:8px 15px}
+.lang button.on{background:var(--ink);color:#fff}
+.pill{background:#fff;border-color:var(--line);color:var(--ink);padding:10px 18px}
+.eyebrow{background:#ede5f7;color:#4b2a73;letter-spacing:.16em;font-size:.8rem;padding:10px 20px}
+.eyebrow i{background:var(--acc)}
+h1{font-size:clamp(2.6rem,6.6vw,5rem);letter-spacing:-.02em;color:var(--ink);font-weight:400}
+h1 em{color:var(--acc)}
+.hero p.mute{font-size:1.3rem!important;line-height:1.6;color:var(--mute)}
+.btn{box-shadow:0 6px 20px rgba(112,73,155,.06);font-size:1.05rem}
+.btns .btn{padding:20px 36px;font-size:1.08rem}
+.btns .btn.pri{box-shadow:0 14px 30px rgba(112,73,155,.35)}
+.btns .btn:not(.pri){background:#fff;border:1px solid var(--line)}
+.card,.box,.car{border-radius:32px;border:1px solid #efe8f7;box-shadow:0 20px 50px rgba(112,73,155,.10);background:#fff}
+.car{max-width:960px;margin:0 auto}
+.chat2{max-width:880px}
+.av{width:52px;height:52px;background:#ece3f7;color:var(--ink);font-size:1.4rem}
+.chh{padding-bottom:16px;margin-bottom:12px}
+.b{border-radius:26px;padding:18px 24px;line-height:1.7;box-shadow:0 10px 24px rgba(112,73,155,.12);border:0}
+.bot{background:#fff}
+.me{background:#74509a;color:#fff}
+.chat2 .b:nth-child(even){transform:rotate(-.5deg)}
+.chat2 .b:nth-child(odd){transform:rotate(.5deg)}
+.tm{display:block;text-align:right;font-size:.75rem;opacity:.7;margin-top:6px}
+.b.big{font:400 1.7rem/1.35 Georgia,"Times New Roman",serif;max-width:62%}
+h2{font-weight:400;color:var(--ink)}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateX(-50%);background:var(--ink);color:var(--bg1);padding:12px 18px;border-radius:14px;max-width:90vw;display:none;z-index:30}
 </style>
 </head>
@@ -133,7 +167,7 @@ input[type=radio],input[type=checkbox]{flex:none;width:20px;height:20px;padding:
 <script>
 var lang='en',hist=[],dp=null,API='';
 var T={
-en:{home:'Home',support:'Get support',helper:'Help someone',emergency:'Emergency',about:'About',features:'Features',app:'Get the app',privacy:'Privacy',install:'Install app',exit:'✕ Quick exit',
+en:{home:'Home',support:'Get support',helper:'Help someone',emergency:'Emergency',about:'About us',features:'Features',app:'Get the app',privacy:'Privacy',install:'Install app',exit:'✕ Quick exit',
 eyebrow:'A quiet place to begin',h1a:'Sometimes, all it takes is knowing ',h1b:'someone is there.',sub:'A space to find support, discover your options, and help someone feel less alone.',need:'I need support →',help:'I want to help someone',priv:'🔒 Private by design · No account needed to look around',
 safeQ:'Are you safe right now?',safeSub:'There’s no wrong answer. We’ll go at your pace.',yes:'Yes, I’m safe',unsure:'I’m not sure',no:'No, I’m not safe',
 emTitle:'Your safety comes first',emSub:'If you can, move somewhere safer. You don’t have to explain anything when you call.',police:'Police',amb:'Ambulance',demo:'Demo data. Replace with verified local numbers before launch.',cont:'Continue to support',
@@ -166,11 +200,11 @@ chat:function(){return '<div class="narrow"><h2>'+t('chatTitle')+'</h2><p class=
 know:function(){var d='',n='';for(var i=1;i<6;i++){d+='<li>'+t('d'+i)+'</li>';n+='<li>'+t('n'+i)+'</li>'}return '<button class="pill" '+go('helper')+'>'+t('back')+'</button><h2 style="margin-top:18px">'+t('hlpTitle')+'</h2><p class="mute">'+t('hlpSub')+'</p><div class="two"><div class="box"><strong>'+t('doT')+'</strong><ul>'+d+'</ul></div><div class="box"><strong>'+t('dontT')+'</strong><ul>'+n+'</ul></div></div><p style="margin-top:18px"><strong>'+t('hlpEm')+'</strong></p><a class="num" href="tel:991"><span>'+t('police')+'</span><span>991</span></a>'},
 report:function(){return soon('oRep')},stories:function(){return soon('oStor')}
 };
-var LINKS=[['about',0],['features',0],['app',0],['privacy',0],['helper',1],['emergency',1]];
+var LINKS=[['about',0],['app',0]];
 function goSec(id){var r=location.hash.slice(1)||'home';function sc(){var e=document.getElementById(id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}if(r!=='home'){location.hash='home';setTimeout(sc,80)}else sc()}
 var CAR_T=null,TESTI_REAL=false;
 /* EDIT THIS LIST. Set TESTI_REAL=true ONLY when every message is real and shared with the person’s consent, with names and details removed. */
-var TESTI=[['l','I didn’t know where to start. Having someone listen helped me take my first step.'],['r','I finally found a place where I could ask questions without feeling judged.'],['l','I thought I had to figure everything out alone. I don’t feel that way anymore.'],['r','Thank you for helping me understand the options available to me.']];
+var TESTI=[['l','I didn’t know where to start. Having someone listen helped me take my first step.','9:42 PM'],['r','I finally found a place where I could ask questions without feeling judged.','Tue ✓✓'],['l','I thought I had to figure everything out alone. I don’t feel that way anymore.','11:08 AM'],['r','Thank you for helping me understand the options available to me.','Sun ✓✓']];
 var HANDS='<svg viewBox="0 0 800 340" role="img" aria-label="Two hands reaching toward each other" style="width:100%;height:auto;display:block"><defs><radialGradient id="gl"><stop offset="0" stop-color="#cdb8f0" stop-opacity=".7"/><stop offset="1" stop-color="#cdb8f0" stop-opacity="0"/></radialGradient>'
 +'<g id="arm" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M0 138 L215 146 L215 228 L0 234 Z" fill="#51356a" stroke="none"/><path d="M205 150 C260 140 300 150 335 165 L350 205 C300 225 250 228 205 222 Z" stroke-width="2"/><path d="M335 168 L408 152" stroke-width="20" fill="none"/><path d="M340 186 L416 184" stroke-width="20" fill="none"/><path d="M338 203 L410 214" stroke-width="19" fill="none"/><path d="M300 152 L342 108" stroke-width="22" fill="none"/><g fill="#f4cbc6" stroke="none"><ellipse cx="410" cy="151" rx="9" ry="6"/><ellipse cx="418" cy="184" rx="9" ry="6"/><ellipse cx="412" cy="214" rx="9" ry="6"/><ellipse cx="344" cy="106" rx="8" ry="6"/></g></g></defs>'
 +'<circle cx="400" cy="185" r="170" fill="url(#gl)"/><circle cx="400" cy="185" r="135" fill="none" stroke="#cdbbe6" stroke-dasharray="3 7"/><circle cx="400" cy="185" r="178" fill="none" stroke="#e5daf3"/>'
@@ -178,8 +212,8 @@ var HANDS='<svg viewBox="0 0 800 340" role="img" aria-label="Two hands reaching 
 +'<path d="M400 165 L406 180 L421 185 L406 190 L400 206 L394 190 L379 185 L394 180 Z" fill="#a98bd0"/><circle cx="150" cy="70" r="5" fill="#cdbbe6"/><circle cx="660" cy="80" r="8" fill="#cdbbe6"/><circle cx="210" cy="290" r="6" fill="#cdbbe6"/></svg>';
 function carousel(){
   var s1='<div class="sl"><div class="art">'+HANDS+'</div><h3 class="cap">Reaching out is a quiet kind of courage.</h3><p class="mute cap2">And reaching back is how we carry each other.</p></div>';
-  var bub=TESTI.map(function(m){return '<div class="b '+(m[0]==='l'?'bot':'me')+'">'+m[1]+'</div>'}).join('');
-  var s2='<div class="sl"><div class="chat2"><div class="chh"><span class="av">S</span><div><strong>Sisterhood circle</strong><br><small class="mute">a private conversation</small></div></div>'+bub+'<p class="note" style="margin-top:14px">'+(TESTI_REAL?'Shared with permission. Names and details removed.':'Example messages, written to show what support can feel like. Real stories appear here only with the person’s consent.')+'</p></div></div>';
+  var bub=TESTI.map(function(m){return '<div class="b '+(m[0]==='l'?'bot':'me')+'">'+m[1]+'<span class="tm">'+(m[2]||'')+'</span></div>'}).join('');
+  var s2='<div class="sl"><div class="chat2"><div class="chh"><span class="av">S</span><div><strong>Sisterhood circle</strong><br><small class="mute">a private conversation</small></div></div>'+bub+'<div class="b bot big">To every sister reading this: you are not alone. 💜</div><p class="note" style="margin-top:14px">'+(TESTI_REAL?'Shared with permission. Names and details removed.':'Example messages, written to show what support can feel like. Real stories appear here only with the person’s consent.')+'</p></div></div>';
   return '<section class="sec" aria-roledescription="carousel" aria-label="Sisterhood"><div class="car" id="car"><div class="track" id="trk">'+s1+s2+'</div><button class="cb" data-dir="-1" aria-label="Previous">‹</button><button class="cb r" data-dir="1" aria-label="Next">›</button><div class="dots"><button data-slide="0" aria-label="Slide 1"></button><button data-slide="1" aria-label="Slide 2"></button></div></div></section>';
 }
 function initCar(){
@@ -212,15 +246,10 @@ document.addEventListener('submit',function(e){
 });
 function card(f){var i='<span class="ico">'+f[0]+'</span><h3>'+f[1]+'</h3><p>'+f[2]+'</p>';return f[3]?'<button class="card" '+go(f[3])+'>'+i+'</button>':'<div class="card"><span class="badge">Coming soon</span>'+i+'</div>'}
 V.home=function(){
-  var F=[['💬','Talk to someone','A gentle chat that listens first and points you to real services, in your language.','chat'],['🔒','Report privately','Anonymous by default. You decide who sees it, or nobody.',0],['📍','Find real help','Clinics, legal aid and counselling you can reach, with hours and cost.','options'],['🤝','Help someone you care about','Learn what to say, and what not to say, kindly and safely.','helper'],['📖','Stories','Anonymous stories from people who found their way through.',0],['💜','Care Fund','Open, trackable support for care costs like a clinic visit or transport.',0]];
-  var P=[['💜','Survivor-centred','You choose the pace, the language and what happens next.'],['🔒','Privacy and confidentiality','Anonymous by default, minimal data, quick exit and delete.'],['🛡️','Do no harm','A safety check comes first. Nothing public ever holds personal details.'],['🤖','Responsible AI','Clearly an AI. It points to real services and never gives legal or medical verdicts.'],['🌍','Accessibility and inclusion','Amharic and Afaan Oromoo, simple wording, and low-data use.']];
-  return '<section class="hero"><span class="eyebrow"><i></i>'+t('eyebrow')+'</span><h1>'+t('h1a')+'<em>'+t('h1b')+'</em></h1><p class="mute" style="max-width:560px;font-size:1.15rem">'+t('sub')+'</p><div class="btns"><button class="btn pri" '+go('support')+'>'+t('need')+'</button><button class="btn" '+go('helper')+'>'+t('help')+'</button></div><p class="note">'+t('priv')+'</p>'+(lang==='om'?'<p class="note">'+T.en.draft+'</p>':'')+'</section>'
+  return '<section class="hero"><div class="btns top"><button class="btn pri" '+go('support')+'>'+t('need')+'</button><button class="btn" '+go('helper')+'>'+t('help')+'</button></div><span class="eyebrow"><i></i>'+t('eyebrow')+'</span><h1>'+t('h1a')+'<em>'+t('h1b')+'</em></h1><p class="mute" style="max-width:560px;font-size:1.15rem">'+t('sub')+'</p><p class="note">'+t('priv')+'</p>'+(lang==='om'?'<p class="note">'+T.en.draft+'</p>':'')+'</section>'
   +carousel()
-  +'<section id="about" class="sec"><h2>About Sisterhood</h2><p class="mute" style="max-width:640px">Sisterhood is a private, friendly space for women who have experienced gender-based violence, and for the people who want to help them.</p><p class="mute" style="max-width:640px">We don’t ask you to fill in forms or prove anything. You choose what to share, who sees it and what happens next. Everything here is built to keep you safe first.</p></section>'
-  +'<section id="features" class="sec"><h2>What you can do here</h2><div class="cards">'+F.map(card).join('')+'</div></section>'
-  +'<section id="app" class="sec"><div class="box" style="padding:28px"><h2>Keep Sisterhood on your phone</h2><p class="mute" style="max-width:600px">It’s a small web app, not a store download. It installs straight from this page in a few seconds.</p><ul class="ticks"><li>No app store, no account, no sign-up</li><li>Installing never asks for your contacts, camera or location</li><li>Works offline, so help pages and emergency numbers load without internet</li><li>Remove it any time, like any other app</li></ul><div class="btns"><button class="btn pri" data-inst="1">⬇ Install Sisterhood</button></div><p class="note"><strong>iPhone:</strong> tap Share, then “Add to Home Screen”. <strong>Android:</strong> open the browser menu (⋮), then “Install app”.</p><p class="note">An installed app can still be seen on a shared phone. A neutral name and icon option is coming.</p></div></section>'
-  +'<section id="privacy" class="sec"><h2>Private by design</h2><p class="mute" style="max-width:640px">Five principles shape every part of Sisterhood.</p><div class="cards">'+P.map(function(p){return '<div class="card"><span class="ico">'+p[0]+'</span><h3>'+p[1]+'</h3><p>'+p[2]+'</p></div>'}).join('')+'</div></section>'
-  +'<div class="strip"><strong>In danger right now?</strong> Call <a href="tel:991">Police 991</a> or <a href="tel:907">Ambulance 907</a>.<br><span class="note" style="color:inherit">Demo numbers. Our assistant is an AI and can’t replace professional help.</span></div>';
+  +'<section id="about" class="sec"><h2>About us</h2><p class="mute" style="max-width:640px">Sisterhood is a private, friendly space for women who have experienced gender-based violence, and for the people who want to help them.</p><p class="mute" style="max-width:640px">We don’t ask you to fill in forms or prove anything. You choose what to share, who sees it and what happens next. Everything here is built to keep you safe first.</p></section>'
+  +'<section id="app" class="sec"><div class="box" style="padding:28px"><h2>Keep Sisterhood on your phone</h2><p class="mute" style="max-width:600px">It’s a small web app, not a store download. It installs straight from this page in a few seconds.</p><ul class="ticks"><li>No app store, no account, no sign-up</li><li>Installing never asks for your contacts, camera or location</li><li>Works offline, so help pages and emergency numbers load without internet</li><li>Remove it any time, like any other app</li></ul><div class="btns"><button class="btn pri" data-inst="1">⬇ Install Sisterhood</button></div><p class="note"><strong>iPhone:</strong> tap Share, then “Add to Home Screen”. <strong>Android:</strong> open the browser menu (⋮), then “Install app”.</p><p class="note">An installed app can still be seen on a shared phone. A neutral name and icon option is coming.</p></div></section>';
 };
 function render(){
   var r=location.hash.slice(1)||'home';if(!V[r])r='home';
