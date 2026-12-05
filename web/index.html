@@ -151,6 +151,60 @@ h1 em{color:var(--acc)}
 .b.big{font:400 1.7rem/1.35 Georgia,"Times New Roman",serif;max-width:62%}
 h2{font-weight:400;color:var(--ink)}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateX(-50%);background:var(--ink);color:var(--bg1);padding:12px 18px;border-radius:14px;max-width:90vw;display:none;z-index:30}
+/* ===== Landing buttons, responsive layout, emergency tab ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:hidden}
+img,svg,video{max-width:100%}
+.hero{min-height:60vh;min-height:60dvh}
+.btns.top{width:100%;gap:16px;margin:0 0 36px}
+.hero .btns.top .btn{flex:1 1 280px;max-width:380px;min-height:68px;padding:22px 40px;font-size:clamp(1.1rem,3.8vw,1.3rem);font-weight:700;letter-spacing:.01em;border-radius:99px;display:flex;align-items:center;justify-content:center;text-align:center;transition:transform .18s,box-shadow .18s,background .18s}
+.hero .btns.top .btn.pri{background:linear-gradient(135deg,#7f52b4,#5a3984);border:0;box-shadow:0 16px 34px rgba(112,73,155,.45)}
+.hero .btns.top .btn:not(.pri){background:#fff;color:var(--acc);border:2.5px solid var(--acc);box-shadow:0 10px 26px rgba(112,73,155,.18)}
+.hero .btns.top .btn:hover{transform:translateY(-3px)}
+.hero .btns.top .btn.pri:hover{box-shadow:0 20px 40px rgba(112,73,155,.55)}
+.hero .btns.top .btn:not(.pri):hover{background:#f4eefb}
+.hero .btns.top .btn:active{transform:scale(.98)}
+#sos{top:50%;right:0;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;min-height:56px;padding:16px 20px 16px 22px;padding-right:calc(20px + env(safe-area-inset-right,0px));border:2px solid rgba(255,255,255,.9);border-right:0;border-radius:18px 0 0 18px;background:linear-gradient(180deg,#e0352b,#a31a12);font-size:1.05rem;letter-spacing:.06em;white-space:nowrap;box-shadow:-4px 6px 22px rgba(179,38,30,.5);animation:sosPulse 2.2s ease-out infinite;transition:filter .15s}
+#sos:hover{filter:brightness(1.1)}
+#sos:active{transform:translateY(-50%) scale(.96)}
+#sos:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+@keyframes sosPulse{0%{box-shadow:-4px 6px 22px rgba(179,38,30,.5),0 0 0 0 rgba(224,53,43,.6)}70%{box-shadow:-4px 6px 22px rgba(179,38,30,.5),0 0 0 16px rgba(224,53,43,0)}100%{box-shadow:-4px 6px 22px rgba(179,38,30,.5),0 0 0 0 rgba(224,53,43,0)}}
+@media (prefers-reduced-motion:reduce){#sos{animation:none}.hero .btns.top .btn{transition:none}}
+.pill,.lang button{min-height:40px}
+@media (max-width:900px){
+  main{padding:34px 18px 90px}
+  .b.big{max-width:80%}
+}
+@media (max-width:600px){
+  .bar{padding:12px 14px;gap:8px 12px}
+  .logo{font-size:1.5rem}
+  .tools{flex-wrap:wrap;gap:6px}
+  .lang button{padding:6px 12px}
+  .pill{padding:8px 14px}
+  nav a{padding:8px 14px}
+  main{padding:22px 14px 96px}
+  .hero{padding:20px 0 24px;min-height:0}
+  .hero p.mute{font-size:1.1rem!important}
+  .hero .btns.top{flex-direction:column;gap:14px;margin-bottom:28px}
+  .hero .btns.top .btn{flex:none;width:100%;max-width:none;min-height:66px}
+  h2{font-size:1.6rem}
+  .sec{padding-top:44px}
+  .strip{margin-top:36px}
+  .card,.box,.car{border-radius:24px}
+  .box[style]{padding:20px!important}
+  .card{padding:18px}
+  .sl{padding:20px 14px 56px}
+  .b{max-width:92%;padding:14px 18px;border-radius:22px}
+  .b.big{max-width:100%;font-size:1.3rem}
+  #log{max-height:50vh;max-height:50dvh;min-height:200px}
+  .num{padding:14px 16px}
+  #drawer{width:100vw;border-left:0}
+  #sos{min-height:50px;padding:12px 14px 12px 16px;padding-right:calc(14px + env(safe-area-inset-right,0px));font-size:.95rem;letter-spacing:.03em}
+}
+@media (max-height:480px) and (orientation:landscape){
+  #sos{min-height:44px;padding:8px 14px}
+  .hero{min-height:0}
+}
 </style>
 </head>
 <body>
@@ -165,14 +219,19 @@ h2{font-weight:400;color:var(--ink)}
 <button id="astop" hidden data-act="stopalarm">■ Stop alarm</button>
 <div id="toast" role="status"></div>
 <script>
-var lang='en',hist=[],dp=null,API='';
+/* Where the backend lives. Empty = same server that served this page (python -m uvicorn main:app).
+   If you open the file directly or use Live Server, it points to the local backend instead.
+   When you deploy the API somewhere, put its full URL in API_URL, like 'https://your-api.onrender.com' */
+var API_URL='';
+var API=API_URL||((location.protocol==='file:'||({'5500':1,'5501':1,'5173':1,'4173':1,'3000':1,'8080':1}[location.port]&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))?'http://127.0.0.1:8000':'');
+var lang='en',hist=[],dp=null;
 var T={
 en:{home:'Home',support:'Get support',helper:'Help someone',emergency:'Emergency',about:'About us',features:'Features',app:'Get the app',privacy:'Privacy',install:'Install app',exit:'✕ Quick exit',
 eyebrow:'A quiet place to begin',h1a:'Sometimes, all it takes is knowing ',h1b:'someone is there.',sub:'A space to find support, discover your options, and help someone feel less alone.',need:'I need support →',help:'I want to help someone',priv:'🔒 Private by design · No account needed to look around',
 safeQ:'Are you safe right now?',safeSub:'There’s no wrong answer. We’ll go at your pace.',yes:'Yes, I’m safe',unsure:'I’m not sure',no:'No, I’m not safe',
 emTitle:'Your safety comes first',emSub:'If you can, move somewhere safer. You don’t have to explain anything when you call.',police:'Police',amb:'Ambulance',demo:'Demo data. Replace with verified local numbers before launch.',cont:'Continue to support',
 optTitle:'What would feel right today?',oTalk:'Talk to someone',oTalkS:'A gentle chat, any time',oEm:'Emergency numbers',oEmS:'Police, ambulance',oRep:'Report privately',oRepS:'You decide who sees it',oStor:'Stories',oStorS:'People who got through it',
-chatTitle:'Talk to someone',ph:'Write here…',send:'Send',greet:'Hi. I’m here to listen and to show you your options. You don’t have to tell me what happened. Where would you like to start?',ai:'I’m an AI assistant, not a person. I can’t give legal or medical advice.',err:'I can’t reach the assistant right now. If you are in danger, call 991.',high:'If you are in danger right now, please call for help:',
+chatTitle:'Talk to someone',ph:'Write here…',send:'Send',greet:'Hi. I’m here to listen and to show you your options. You don’t have to tell me what happened. Where would you like to start?',ai:'I’m an AI assistant, not a person. I can’t give legal or medical advice.',err:'I can’t reach the assistant right now. If you are in danger, call 991.',slow:'You are sending messages very fast. Please wait a moment and try again.',high:'If you are in danger right now, please call for help:',
 hlpTitle:'Helping someone you care about',hlpSub:'You don’t need perfect words. Being steady and kind matters most.',doT:'Do',dontT:'Don’t',
 d1:'Listen without judging',d2:'Say “I believe you” and “It’s not your fault”',d3:'Let her decide the pace and the next step',d4:'Ask what would feel safe for her',d5:'Keep what she tells you private',
 n1:'Confront the abuser',n2:'Pressure her to leave or report',n3:'Post about it or share her story',n4:'Promise things you can’t keep',n5:'Ask “why didn’t you leave?”',
@@ -196,7 +255,7 @@ home:function(){return '<span class="eyebrow">'+t('eyebrow')+'</span><h1>'+t('h1
 support:function(){return '<div class="narrow"><h2>'+t('safeQ')+'</h2><p class="mute">'+t('safeSub')+'</p><button class="btn pri" '+go('options')+'>'+t('yes')+'</button><button class="btn" '+go('emergency')+'>'+t('unsure')+'</button><button class="btn warn" '+go('emergency')+'>'+t('no')+'</button></div>'},
 options:function(){return '<div class="narrow"><h2>'+t('optTitle')+'</h2>'+opt('chat',0,'oTalk','oTalkS',1)+opt('emergency',0,'oEm','oEmS')+opt('report',0,'oRep','oRepS')+opt('stories',0,'oStor','oStorS')+'</div>'},
 emergency:function(){return '<div class="narrow"><h2>'+t('emTitle')+'</h2><p>'+t('emSub')+'</p><a class="num" href="tel:991"><span>'+t('police')+'</span><span>991</span></a><a class="num" href="tel:907"><span>'+t('amb')+'</span><span>907</span></a><button class="btn pri" '+go('options')+'>'+t('cont')+'</button><p class="note">'+t('demo')+'</p></div>'},
-chat:function(){return '<div class="narrow"><h2>'+t('chatTitle')+'</h2><p class="note">'+t('ai')+'</p><div id="log" aria-live="polite"></div><form id="f"><input id="q" autocomplete="off" placeholder="'+t('ph')+'" aria-label="'+t('ph')+'"><button class="btn pri">'+t('send')+'</button></form></div>'},
+chat:function(){return '<div class="narrow"><h2>'+t('chatTitle')+'</h2><p class="note">'+t('ai')+'</p><div id="log" aria-live="polite"></div><form id="f"><input id="q" maxlength="1500" autocomplete="off" placeholder="'+t('ph')+'" aria-label="'+t('ph')+'"><button class="btn pri">'+t('send')+'</button></form></div>'},
 know:function(){var d='',n='';for(var i=1;i<6;i++){d+='<li>'+t('d'+i)+'</li>';n+='<li>'+t('n'+i)+'</li>'}return '<button class="pill" '+go('helper')+'>'+t('back')+'</button><h2 style="margin-top:18px">'+t('hlpTitle')+'</h2><p class="mute">'+t('hlpSub')+'</p><div class="two"><div class="box"><strong>'+t('doT')+'</strong><ul>'+d+'</ul></div><div class="box"><strong>'+t('dontT')+'</strong><ul>'+n+'</ul></div></div><p style="margin-top:18px"><strong>'+t('hlpEm')+'</strong></p><a class="num" href="tel:991"><span>'+t('police')+'</span><span>991</span></a>'},
 report:function(){return soon('oRep')},stories:function(){return soon('oStor')}
 };
@@ -255,7 +314,7 @@ function render(){
   var r=location.hash.slice(1)||'home';if(!V[r])r='home';
   document.documentElement.lang=lang==='am'?'am':'en';
   $('#nav').innerHTML=LINKS.map(function(l){return l[1]?'<a href="#'+l[0]+'"'+(l[0]===r?' class="on"':'')+'>'+t(l[0])+'</a>':'<a href="#home" data-sec="'+l[0]+'">'+t(l[0])+'</a>'}).join('');
-  $('#lang').innerHTML=[['en','EN'],['am','አማ'],['om','OR']].map(function(x){return '<button data-lang="'+x[0]+'"'+(x[0]===lang?' class="on"':'')+'>'+x[1]+'</button>'}).join('');
+  $('#lang').innerHTML=[['en','EN'],['am','አማ']]/* add ['om','OR'] back when there are reviewed Oromo translations in T */.map(function(x){return '<button data-lang="'+x[0]+'"'+(x[0]===lang?' class="on"':'')+'>'+x[1]+'</button>'}).join('');
   $('#exit').textContent=t('exit');$('#sos').textContent='🆘 '+t('emergency');$('#inst').textContent='⬇ '+t('install');
   clearInterval(CAR_T);app.innerHTML=V[r]();if(r==='chat')initChat();if(r==='home')initCar();window.scrollTo(0,0);
 }
@@ -265,16 +324,21 @@ function initChat(){
   $('#f').onsubmit=function(e){e.preventDefault();var q=$('#q'),m=q.value.trim();if(!m)return;q.value='';send(m)};
   $('#q').focus();
 }
+var busy=false;
 function send(m){
+  if(busy)return;
+  busy=true;$('#q').disabled=true;
   bubble('me',m);var w=bubble('bot','…');
-  fetch(API+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:m,history:hist.slice(-8)})})
-  .then(function(r){if(!r.ok)throw 0;return r.json()})
+  var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},40000);
+  fetch(API+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,body:JSON.stringify({message:m,history:hist.slice(-8),lang:lang})})
+  .then(function(r){if(r.status===429)throw 429;if(!r.ok)throw 0;return r.json()})
   .then(function(d){
     w.textContent=d.reply;hist.push({role:'user',content:m},{role:'assistant',content:d.reply});
     if(d.risk==='high'){var a=document.createElement('div');a.className='alert';a.innerHTML=t('high')+' <a href="tel:991">'+t('police')+' 991</a> · <a href="tel:907">'+t('amb')+' 907</a>';$('#log').appendChild(a)}
     (d.services||[]).forEach(function(s){var c=document.createElement(s.phone&&s.phone!=='TODO'?'a':'span');c.className='chip';c.textContent=s.name+(s.phone&&s.phone!=='TODO'?' · '+s.phone:'');if(c.tagName==='A')c.href='tel:'+s.phone;$('#log').appendChild(c)});
     $('#log').scrollTop=1e6;
-  }).catch(function(){w.textContent=t('err')});
+  }).catch(function(e){w.textContent=(e===429)?t('slow'):t('err')})
+  .then(function(){clearTimeout(tm);busy=false;var q=$('#q');if(q){q.disabled=false;q.focus()}});
 }
 function quickExit(){hist=[];app.innerHTML='';location.replace('https://www.google.com')}
 document.addEventListener('click',function(e){
@@ -376,9 +440,9 @@ function armSafety(){
   if(!c.length){m.textContent='Please add at least one phone number.';return}
   function send(loc){
     fetch(API+'/safety/arm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contacts:c,minutes:min,name:name,location:loc})})
-    .then(function(r){if(!r.ok)throw 0;return r.json()})
-    .then(function(d){SAFE={id:d.id,end:Date.now()+d.seconds*1000,state:'armed'};dview('chk');pollSafe()})
-    .catch(function(){m.textContent='We couldn’t start the timer, so it is NOT active. Check your connection and try again.'});
+    .then(function(r){if(r.status===400)throw 400;if(!r.ok)throw 0;return r.json()})
+    .then(function(d){SAFE={id:d.id,end:Date.now()+d.seconds*1000,state:'armed',live:!!d.live};try{sessionStorage.setItem('sh_safe',JSON.stringify({id:d.id,live:!!d.live}))}catch(x){}dview('chk');pollSafe()})
+    .catch(function(e){m.textContent=(e===400)?'Please check the phone number. Use the country code, like +251…':'We couldn’t start the timer, so it is NOT active. Check your connection and try again.'});
   }
   if($('#cloc').checked&&navigator.geolocation){m.textContent='Getting your location…';navigator.geolocation.getCurrentPosition(function(p){send('https://www.google.com/maps?q='+p.coords.latitude.toFixed(5)+','+p.coords.longitude.toFixed(5))},function(){send('')},{timeout:8000})}
   else send('');
@@ -389,22 +453,27 @@ function pollSafe(){
     var left=Math.max(0,Math.round((SAFE.end-Date.now())/1000)),e=$('#cdown');
     if(e)e.textContent=Math.floor(left/60)+':'+('0'+(left%60)).slice(-2);
     if(++n%4===0||left===0)fetch(API+'/safety/status/'+SAFE.id).then(function(r){return r.json()}).then(function(d){
-      if(d.state!=='armed'){clearInterval(SAFE.tm);SAFE.state=d.state;if(drawer.classList.contains('open'))dview('chk')}
+      if(d.state==='unknown'){clearInterval(SAFE.tm);SAFE.state='lost';forgetSafe();toast('Your safety timer was lost. Please set a new one.');if(drawer.classList.contains('open'))dview('chk');return}
+      if(d.state!=='armed'){clearInterval(SAFE.tm);SAFE.state=d.state;forgetSafe();if(drawer.classList.contains('open'))dview('chk')}
     }).catch(function(){});
   },1000);
 }
 function cancelSafety(){
-  fetch(API+'/safety/checkin/'+SAFE.id,{method:'POST'}).then(function(r){if(!r.ok)throw 0;clearInterval(SAFE.tm);SAFE.state='cancelled';dview('chk')})
+  fetch(API+'/safety/checkin/'+SAFE.id,{method:'POST'}).then(function(r){if(!r.ok)throw 0;clearInterval(SAFE.tm);SAFE.state='cancelled';forgetSafe();dview('chk')})
   .catch(function(){toast('Couldn’t reach the server. The alert may still be sent.')});
 }
 DV.alarm=function(){return BACK+'<h3>Loud alarm</h3><p class="mute">A siren and a spoken call for help, to bring people nearby. You decide when to use it.</p>'+(AL?'<label for="astopin">To stop the alarm, type “I am safe”</label><input id="astopin" autocomplete="off" placeholder="I am safe"><button class="btn warn" data-act="astop" style="margin-top:12px">■ Stop alarm</button><p id="amsg" class="note" role="status"></p>':'<button class="btn pri" data-act="astart">🔊 Start loud alarm</button>')+'<ul><li>To switch it off you type “I am safe”, so a stray tap can’t stop it.</li><li>Turn your phone volume up. A web page can’t raise it for you.</li><li>It says “Help! Emergency! Please call the police!” in English.</li><li>A loud alarm can bring help, but it can also make an angry person more dangerous. Use it when you judge it is safer.</li></ul>'};
 DV.chk=function(){
-  if(SAFE&&SAFE.state==='armed')return BACK+'<h3>Timer is running</h3><p style="font-size:2.4rem;margin:6px 0" id="cdown">…</p><p class="mute">If you don’t tap “I’m OK” before it reaches zero, your trusted contacts are alerted. This works even if you close this page or your phone dies.</p><button class="btn pri" data-act="cok">I’m OK, cancel the alert</button>';
-  if(SAFE&&SAFE.state==='sent')return BACK+'<h3>Alert sent</h3><p>Your trusted contacts were alerted.</p><button class="btn" data-act="reset">Set a new timer</button>';
-  if(SAFE&&SAFE.state==='cancelled')return BACK+'<h3>You’re marked OK</h3><p>The alert was cancelled.</p><button class="btn" data-act="reset">Set a new timer</button>';
-  return BACK+'<h3>Safety timer</h3><p class="mute">If you don’t tap “I’m OK” in time, we alert the people you trust.</p><label for="cname">Your first name (optional)</label><input id="cname" maxlength="30"><label for="c1">Trusted phone number (with country code)</label><input id="c1" type="tel" placeholder="+251…"><label for="c2">Second number (optional)</label><input id="c2" type="tel"><label for="cmin">Alert them after</label><select id="cmin"><option value="3">3 minutes</option><option value="5" selected>5 minutes</option><option value="10">10 minutes</option></select><label class="rd"><input type="checkbox" id="cloc"> Include my location in the alert</label><button class="btn pri" data-act="arm" style="margin-top:14px">Start safety timer</button><p id="cmsg" class="note" role="status"></p><p class="note">Numbers are kept in the server’s memory only until the timer ends, then forgotten. Demo: the SMS is simulated until an SMS provider is connected.</p>';
+  var DEMO='<p class="alert"><strong>Demo only.</strong> No real message is sent yet. Do not rely on this to keep you safe. If you are in danger, call 991.</p>';
+  var st=SAFE&&SAFE.state,live=SAFE?SAFE.live:SMSLIVE;
+  if(st==='armed')return BACK+'<h3>Timer is running</h3>'+(live?'':DEMO)+'<p style="font-size:2.4rem;margin:6px 0" id="cdown">…</p><p class="mute">'+(live?'If you don’t tap “I’m OK” before it reaches zero, your trusted contacts are alerted.':'When it reaches zero, nothing real is sent in this demo.')+' If the server restarts, the timer is lost and we will tell you.</p><button class="btn pri" data-act="cok">I’m OK, cancel the alert</button>';
+  if(st==='sent')return BACK+(live?'<h3>Alert sent</h3><p>Your trusted contacts were alerted.</p>':'<h3>Demo finished</h3><p><strong>No message was really sent.</strong> If you need help, call 991 or someone you trust now.</p>')+'<button class="btn" data-act="reset">Set a new timer</button>';
+  if(st==='failed')return BACK+'<h3>We couldn’t send the alert</h3><p><strong>Please call or message someone you trust now, or call 991.</strong></p><button class="btn" data-act="reset">Set a new timer</button>';
+  if(st==='lost')return BACK+'<h3>This timer is gone</h3><p><strong>The server lost it, so no alert will be sent.</strong> Set a new timer, and do not rely on it alone.</p><button class="btn pri" data-act="reset">Set a new timer</button>';
+  if(st==='cancelled')return BACK+'<h3>You’re marked OK</h3><p>The alert was cancelled.</p><button class="btn" data-act="reset">Set a new timer</button>';
+  return BACK+'<h3>Safety timer</h3>'+(live?'':DEMO)+'<p class="mute">'+(live?'If you don’t tap “I’m OK” in time, we alert the people you trust.':'This shows how the timer would work. If you don’t tap “I’m OK” in time, nothing is sent yet.')+'</p><label for="cname">Your first name (optional)</label><input id="cname" maxlength="30"><label for="c1">Trusted phone number (with country code)</label><input id="c1" type="tel" placeholder="+251…"><label for="c2">Second number (optional)</label><input id="c2" type="tel"><label for="cmin">Alert them after</label><select id="cmin"><option value="3">3 minutes</option><option value="5" selected>5 minutes</option><option value="10">10 minutes</option></select><label class="rd"><input type="checkbox" id="cloc"> Include my location in the alert</label><button class="btn pri" data-act="arm" style="margin-top:14px">Start safety timer</button><p id="cmsg" class="note" role="status"></p><p class="note">Numbers are kept in the server’s memory only until the timer ends, then forgotten.</p>';
 };
-var ACT={rec:startRec,loc:getLoc,astart:startAlarm,astop:tryStop,arm:armSafety,cok:cancelSafety,reset:function(){SAFE=null;dview('chk')},exit:function(){quickExit()},
+var ACT={rec:startRec,loc:getLoc,astart:startAlarm,astop:tryStop,arm:armSafety,cok:cancelSafety,reset:function(){SAFE=null;forgetSafe();dview('chk')},exit:function(){quickExit()},
   copy:function(){try{navigator.clipboard.writeText(msgText()).then(function(){toast('Copied')})}catch(e){toast('Copy is not available here')}},
   nshare:function(){navigator.share({text:msgText()}).catch(function(){})},
   discard:function(){if(REC.url)URL.revokeObjectURL(REC.url);REC={};dview('menu')}};
@@ -426,6 +495,19 @@ window.addEventListener('appinstalled',function(){$('#inst').hidden=true});
 var standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if(!standalone&&/iphone|ipad/i.test(navigator.userAgent))$('#inst').hidden=false;
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js');
+/* ===== Safety timer: survive a page refresh, and know if the demo SMS is on ===== */
+var SMSLIVE=false;
+function forgetSafe(){try{sessionStorage.removeItem('sh_safe')}catch(e){}}
+function restoreSafe(){
+  var j;try{j=JSON.parse(sessionStorage.getItem('sh_safe')||'null')}catch(e){j=null}
+  if(!j||!j.id)return;
+  fetch(API+'/safety/status/'+j.id).then(function(r){return r.json()}).then(function(d){
+    if(d.state==='armed'){SAFE={id:j.id,end:Date.now()+d.remaining*1000,state:'armed',live:!!j.live};pollSafe();toast('Your safety timer is still running.')}
+    else{forgetSafe();if(d.state==='unknown')toast('Your safety timer was lost. Please set a new one.')}
+  }).catch(function(){});
+}
+fetch(API+'/health').then(function(r){return r.json()}).then(function(d){SMSLIVE=!!d.sms_live}).catch(function(){});
+restoreSafe();
 render();
 </script>
 </body>
