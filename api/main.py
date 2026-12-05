@@ -121,7 +121,7 @@ app.add_middleware(CORSMiddleware, allow_origins=ORIGINS,
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "chat_key_set": bool(GEMINI_KEY), "sms_live": SMS_LIVE}
+    return {"status": "ok", "chat_key_set": bool(GEMINI_KEY), "sms_live": SMS_LIVE, "telebirr_live": TELEBIRR_LIVE}
 
 # ---------- Chat ----------
 FALLBACK = "I'm here. I had a little trouble answering just now. Can you say that again?"
@@ -361,6 +361,97 @@ def safety_status(sid: str):
     if not s:     # the server restarted or forgot it: the app must tell her the timer is gone
         return {"state": "unknown", "live": SMS_LIVE}
     return {"state": s["state"], "live": SMS_LIVE, "remaining": max(0, int(s["expires"] - time.time()))}
+
+# ---------- Donations (Telebirr) ----------
+# TELEBIRR_LIVE stays False until charge_telebirr() really takes money. While it is False NO money moves,
+# and the app tells her plainly that it is a demo. Real Telebirr needs a merchant agreement with
+# Ethio telecom (app id and keys). Write the call inside charge_telebirr() once you have them.
+TELEBIRR_LIVE = False
+DONS: dict = {}
+LEDGER_FILE = BASE / "data" / "ledger.json"   # only amounts, dates and payouts. Never phone numbers.
+LEDGER_LOCK = threading.Lock()
+
+class DonStart(BaseModel):
+    amount: int = Field(ge=10, le=50000)
+    phone: str = Field(max_length=20)
+
+class DonConfirm(BaseModel):
+    id: str = Field(max_length=64)
+    code: str = Field(max_length=10)
+
+def charge_telebirr(phone: str, amount: int, ref: str):
+    """Raise on ANY failure. Only return normally when the money was really taken."""
+    raise NotImplementedError("Connect the Telebirr merchant API here before setting TELEBIRR_LIVE = True")
+
+def read_ledger():
+    try:
+        return json.loads(LEDGER_FILE.read_text(encoding="utf-8")) if LEDGER_FILE.exists() else []
+    except Exception:
+        return []
+
+def add_ledger(entry: dict):
+    with LEDGER_LOCK:
+        items = read_ledger()
+        items.append(entry)
+        LEDGER_FILE.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+
+@app.post("/donate/start")
+def donate_start(d: DonStart, request: Request):
+    limit(request, "donate", 5, 600)
+    phone = norm_number(d.phone)
+    if not re.fullmatch(r"\+251[79]\d{8}", phone):
+        raise HTTPException(400, "Check the phone number")
+    now = time.time()
+    for k in [k for k, v in DONS.items() if now > v["exp"]]:
+        DONS.pop(k, None)
+    code = f"{secrets.randbelow(10**6):06d}"
+    did = uuid.uuid4().hex
+    DONS[did] = {"phone": phone, "amount": d.amount, "code": code, "exp": now + 300, "tries": 0}
+    try:
+        send_sms(phone, f"Your donation code is {code}. Do not share it with anyone.")
+    except Exception as e:
+        print("OTP SMS ERROR:", repr(e))
+        DONS.pop(did, None)
+        raise HTTPException(503, "Could not send the code")
+    out = {"id": did, "demo": not TELEBIRR_LIVE}
+    if not SMS_LIVE and not TELEBIRR_LIVE:      # test mode only: no SMS provider yet, so show the code on screen
+        out["demo_code"] = code
+    return out
+
+@app.post("/donate/confirm")
+def donate_confirm(c: DonConfirm, request: Request):
+    limit(request, "donate2", 10, 600)
+    d = DONS.get(c.id)
+    if not d or time.time() > d["exp"]:
+        DONS.pop(c.id, None)
+        raise HTTPException(410, "Code expired")
+    d["tries"] += 1
+    if d["tries"] > 5:
+        DONS.pop(c.id, None)
+        raise HTTPException(429, "Too many tries")
+    if not secrets.compare_digest(c.code.strip(), d["code"]):
+        raise HTTPException(400, "Wrong code")
+    DONS.pop(c.id, None)                        # a code works once
+    if not TELEBIRR_LIVE:
+        return {"state": "demo"}                # nothing was charged, and we say so
+    try:
+        charge_telebirr(d["phone"], d["amount"], c.id)
+    except Exception as e:
+        print("TELEBIRR ERROR:", repr(e))
+        return {"state": "failed"}              # never say "paid" if it was not
+    add_ledger({"type": "in", "date": date.today().isoformat(), "amount": d["amount"]})
+    return {"state": "paid"}
+
+@app.get("/ledger")
+def ledger():
+    items = read_ledger()
+    got = sum(int(i.get("amount", 0)) for i in items if i.get("type") == "in")
+    out = [i for i in items if i.get("type") == "out"]
+    return {"live": TELEBIRR_LIVE, "received": got,
+            "paid_out": sum(int(i.get("amount", 0)) for i in out),
+            "payouts": [{"date": str(i.get("date", "")), "amount": int(i.get("amount", 0)),
+                         "to": str(i.get("to", ""))[:80], "purpose": str(i.get("purpose", ""))[:120]}
+                        for i in out][-50:][::-1]}
 
 # ---------- Website (must stay LAST) ----------
 app.mount("/", StaticFiles(directory=str(BASE.parent / "web"), html=True), name="web")
